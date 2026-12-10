@@ -1153,6 +1153,9 @@
     /* 7) 보험·실비 */
     if(/보험|실비|청구/.test(s)) return {k:'insurance'};
 
+    /* 7-1) 초진 준비물 */
+    if(/초진|처음|첫방문|준비물|챙겨|가져가|신분증/.test(s)) return {k:'first'};
+
     /* 8) 진료 후 주의사항 */
     if(/발치후|발치하고|발치한다음|뽑고나서|뽑은후|뽑고난|신경치료후|치료받고|치료후|주의사항|사후관리|임시충전|마취가|거즈|피가계속/.test(s)) return {k:'care', ext:/발치|뽑/.test(s)};
 
@@ -1272,6 +1275,16 @@
     });
   }
 
+  function firstFlow(ok){
+    return say('초진이시면 **신분증**(주민등록증·운전면허증·여권 중 하나)만 챙기시면 됩니다.\n복용 중인 약(특히 혈압약·항응고제), 임신 여부, 알레르기가 있으면 접수할 때 말씀해 주세요.\n첫 방문은 촬영과 상담이 함께 진행되고, 보험 적용은 상담 후 원장님이 안내합니다.').then(function(){
+      if(!ok()) return;
+      offerChips(['내일 아침으로 잡아줘','토요일 오전으로 잡아줘','나중에 할게요'], function(t){
+        if(t==='나중에 할게요'){ freeAnswer('감사합니다'); return; }
+        freeAnswer(t);
+      });
+    });
+  }
+
   function insuranceFlow(ok){
     return say('실비청구 서류는 진료 후 데스크에서 발급해 드립니다.\n보험 적용 여부는 치료 항목과 상태에 따라 달라서 원장님 확인이 필요합니다. 데스크에 전달해 두었습니다.').then(function(){
       if(!ok()) return;
@@ -1319,6 +1332,7 @@
       if(a.k==='docs')     { docsFlow(q,ok); return; }
       if(a.k==='pay')      { payFlow(a,q,ok); return; }
       if(a.k==='insurance'){ insuranceFlow(ok); return; }
+      if(a.k==='first')    { firstFlow(ok); return; }
       if(a.k==='care')     { careFlow(a,ok); return; }
       if(a.k==='scale')    { scaleFlow(q,ok); return; }
       if(a.k==='child')    { childFlow(ok); return; }
