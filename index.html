@@ -1143,6 +1143,7 @@
     if(/예약없이|예약안하고|안잡고|바로가도|지금가도|그냥가도/.test(s)) return {k:'walkin'};
     if(/예약|상담|잡아|잡을|방문/.test(s)) return {k:'sched', when:parseWhen(s), item:itemOf(s)};
     if(/가능|될까|되나|시간있|자리있/.test(s) && /(오늘|내일|모레|아침|점심|오후|저녁|밤|주말|요일|시|지금)/.test(s)) return {k:'sched', when:parseWhen(s), item:itemOf(s)};
+    if(/스케일링|스켈링|임플란트|검진|교정|사랑니|충치|크라운|라미네이트|미백|보철|틀니|신경치료|치료/.test(s) && /(오늘|내일|모레|글피|아침|오전|점심|오후|저녁|야간|주말|요일|이번\s*주|다음\s*주)/.test(s)) return {k:'sched', when:parseWhen(s), item:itemOf(s)};
 
     /* 5) 서류·보험 서류 */
     if(/진단서|영수증|통원확인|진료확인|확인서|서류|입퇴원|보험청구/.test(s)) return {k:'docs'};
