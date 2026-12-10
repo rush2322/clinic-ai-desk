@@ -253,6 +253,13 @@
     background:var(--navy);color:#fff;border:0;font:inherit;font-size:12.5px;font-weight:700;padding:11px 15px;
     border-radius:999px;box-shadow:0 10px 24px -10px rgba(10,31,60,.7);cursor:pointer}
 
+  /* 한글 어절 보존 — 모바일 390px에서 버튼·배지 글자가 중간에 끊기지 않게 */
+  button,.chip,.slot,.dchip,.ktag,.ktitle,.kbody,.kfoot,.stat .l,.card-top b,.card-top span,
+  .sc span,.sc b,.handoff div,.bub,.out .l,.out .s,.calc-badge,.hero-chips span,.dash-empty,
+  .rail-hint,.live,.state-pill,.bl em,.bl b,.timing,.empty-hint{
+    word-break:keep-all; overflow-wrap:break-word;
+  }
+
   /* ---------- responsive ---------- */
   @media (max-width:1200px){
     .stage{grid-template-columns:minmax(0,1fr) 360px}
@@ -279,13 +286,48 @@
     .stage{grid-template-columns:1fr}
     .rail{grid-template-columns:1fr 1fr}
     .sc span{font-size:12.5px}
-    .chat{height:520px}
+    .chat{height:560px}
     .dash{height:auto; max-height:520px}
     .calc{padding:20px 16px}
     .calc-grid{grid-template-columns:1fr;gap:16px}
     .calc-out{grid-template-columns:1fr 1fr;gap:10px}
     .calc-out .out:first-child{grid-column:1 / -1}
     .hero h1{font-size:25px}
+  }
+  @media (max-width:430px){
+    main{padding:14px 10px 32px}
+    .topbar{padding:9px 11px}
+    .bname{font-size:15px}
+    .ghost{font-size:11.5px;padding:6px 9px}
+    .hero h1{font-size:22px;letter-spacing:-.04em}
+    .hero p{font-size:13.5px}
+    .hero-chips span{font-size:11.5px;padding:5px 9px}
+    .rail{padding:12px 10px;gap:8px}
+    .sc{padding:9px 10px;gap:8px}
+    .sc span{font-size:12px}
+    .chat{height:600px}
+    .chat-body{padding:14px 11px 4px}
+    .bub{max-width:88%;font-size:13.2px;padding:9px 11px}
+    .widget,.handoff{max-width:96%}
+    .card-b{padding:10px}
+    .dates{gap:5px}
+    .dchip{font-size:11px;padding:5px 7px;flex:1 1 auto;min-width:64px}
+    .dchip b{font-size:12px}
+    .slots{gap:5px}
+    .slot{font-size:12px;padding:9px 2px}
+    .chips{padding:0 11px;gap:6px}
+    .chips:not(:empty){padding-top:7px}
+    .chip{font-size:11.6px;padding:7px 10px}
+    .composer{padding:9px 10px 12px;gap:6px}
+    .composer input{font-size:12.8px;padding:10px 11px}
+    .composer button{font-size:12.5px;padding:0 12px}
+    .dash-body{padding:10px}
+    .kcard{padding:10px}
+    .ktitle{font-size:12.3px}
+    .kbody{font-size:11.4px}
+    .dash-foot{padding:9px 10px;gap:8px}
+    .stat .v{font-size:15px}
+    .stat .l{font-size:9.8px}
   }
   @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
 </style>
@@ -340,7 +382,7 @@
       <div class="chat-body" id="chatBody" aria-live="polite"></div>
       <div class="chips" id="chips"></div>
       <form class="composer" id="composer" autocomplete="off">
-        <input id="msgInput" type="text" placeholder="환자처럼 직접 입력해 보세요 (예: 주차 되나요?)" aria-label="메시지 입력">
+        <input id="msgInput" type="text" placeholder="예: 내일 아침 예약해줘 / 이가 깨졌어요 / 점심시간 몇 시예요?" aria-label="메시지 입력">
         <button type="submit">전송</button>
       </form>
     </section>
@@ -422,7 +464,7 @@
 
   <footer>
     <span>이 페이지는 시연용 데모입니다. 병원명·진료시간·주차 정보는 실제 안내문으로 교체됩니다.</span>
-    <span>Clinic AI Desk · 데모 v1.0</span>
+    <span>Clinic AI Desk · 데모 v1.2</span>
   </footer>
 </main>
 
@@ -548,11 +590,12 @@
   });
 
   /* ---------- widgets ---------- */
-  function scheduleWidget(title, dates, onPick){
+  function scheduleWidget(title, dates, onPick, sub){
+    if(!dates || !dates.length) return;
     ensureStarted();
     var wrap = document.createElement('div');
     wrap.className='widget';
-    var html = '<div class="card"><div class="card-top"><b>'+esc(title)+'</b><span>상담 20분</span></div><div class="card-b"><div class="dates">';
+    var html = '<div class="card"><div class="card-top"><b>'+esc(title)+'</b><span>'+esc(sub||'상담 20분')+'</span></div><div class="card-b"><div class="dates">';
     dates.forEach(function(d,i){
       html += '<button type="button" class="dchip'+(i===0?' on':'')+'" data-i="'+i+'">'+esc(d.dow)+'<b>'+esc(d.day)+'</b></button>';
     });
@@ -600,6 +643,7 @@
       '<div class="bl"><em>상태</em><b>'+esc(state||'실장님 확인 후 확정')+'</b></div>'+
       '</div></div>';
     chatBody.appendChild(wrap); scroll();
+    recordBooking({dateLabel:dateLabel, time:time, item:item, state:state||'실장님 확인 후 확정'});
   }
 
   function handoff(text){
@@ -611,8 +655,9 @@
   }
 
   /* ---------- reset ---------- */
-  function reset(){
+  function reset(keepChips){
     runId++;
+    bookings=[]; pendingContact=null;
     chatBody.innerHTML='<div class="empty-hint"><b>여기서 바로 시연하실 수 있습니다</b>왼쪽 시나리오 4개를 누르거나,<br>아래에 환자처럼 직접 입력해 보세요.</div>';
     clearChips(); dashBody.innerHTML='<div class="dash-empty"><b>아직 알림이 없습니다</b>왼쪽에서 시나리오를 누르면<br>예약·이관 알림이 실시간으로 쌓입니다.</div>';
     countEl.textContent='0'; countEl.classList.add('zero');
@@ -622,6 +667,7 @@
     nBook=0; nHand=0; nTotal=0;
     document.querySelectorAll('.sc').forEach(function(b){b.classList.remove('active');});
     toastEl.style.display='none';
+    if(!keepChips) offerChips(['내일 아침 예약해줘','이가 깨졌어요','토요일 점심 상담','점심시간 몇 시예요?'], function(t){ freeAnswer(t); });
   }
   function alive(id){ return function(){ return id===runId; }; }
 
@@ -772,73 +818,506 @@
     });
   }
 
-  /* ================= 직접 입력 처리 ================= */
+  /* ================= 날짜·시간대 엔진 (동적 예약 파싱) ================= */
+  var WD = ['일','월','화','수','목','금','토'];
+  var bookings = [], bkSeq = 0, pendingContact = null;
+
+  function d0(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function addDays(d,n){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x; }
+  function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+  function pad2(n){ return (n<10?'0':'')+n; }
+  function toMin(t){ var p=String(t).split(':'); return (+p[0])*60 + (+(p[1]||0)); }
+  function shortLabel(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
+  function dLong(d){ return (d.getMonth()+1)+'월 '+d.getDate()+'일('+WD[d.getDay()]+')'; }
+  function dRel(d){
+    var t=d0(new Date());
+    var pre = sameDay(d,t) ? '오늘' : (sameDay(d,addDays(t,1)) ? '내일' : (sameDay(d,addDays(t,2)) ? '모레' : ''));
+    return (pre ? pre+' ' : '') + shortLabel(d) + '(' + WD[d.getDay()] + ')';
+  }
+  function ko12(t){
+    var m=toMin(t), h=Math.floor(m/60), mi=m%60, ap=h<12?'오전':'오후', h12=h%12||12;
+    return ap+' '+h12+'시'+(mi?' '+mi+'분':'');
+  }
+  function nowMin(){ var n=new Date(); return n.getHours()*60+n.getMinutes(); }
+  function nowClock(){ var n=new Date(), h=n.getHours(), ap=h<12?'오전':'오후'; return ap+' '+(h%12||12)+':'+pad2(n.getMinutes()); }
+
+  /* 병원 진료시간: 평일 10~20시, 화·목 21시까지, 토 9~14시, 일·공휴일 휴진 */
+  function openRange(d){
+    var w=d.getDay();
+    if(w===0) return null;
+    if(w===6) return [9*60,14*60];
+    if(w===2||w===4) return [10*60,21*60];
+    return [10*60,20*60];
+  }
+  function lunchRange(d){ return d.getDay()===6 ? [12*60,12*60+30] : [13*60,14*60]; }
+  var BANDNAME = {morning:'오전', lunch:'점심', afternoon:'오후', evening:'저녁', night:'야간'};
+  function bandOf(m){ if(m<12*60) return 'morning'; if(m<14*60) return 'lunch'; if(m<17*60+30) return 'afternoon'; return 'evening'; }
+
+  function slotTemplate(d, band){
+    if(d.getDay()===6){
+      if(band==='morning') return ['10:00','11:00'];
+      if(band==='lunch') return ['12:30','13:00'];
+      if(band==='afternoon') return ['13:30'];
+      if(band==='evening'||band==='night') return [];
+      return ['10:00','11:00','12:30','13:00'];
+    }
+    if(band==='morning') return ['10:00','10:30','11:00','11:30'];
+    if(band==='lunch') return ['12:00','12:30'];
+    if(band==='afternoon') return ['14:30','15:30','16:30'];
+    if(band==='evening') return ['18:30','19:00','19:30'];
+    if(band==='night') return ['20:00','20:30'];
+    return ['10:30','11:30','14:30','15:30','18:30','19:30'];
+  }
+  function slotOk(d,t){
+    var o=openRange(d); if(!o) return false;
+    var m=toMin(t), l=lunchRange(d);
+    if(m<o[0] || m>=o[1]) return false;
+    if(m>=l[0] && m<l[1]) return false;
+    if(sameDay(d,new Date()) && m < nowMin()+30) return false;
+    return true;
+  }
+  function isFull(d,t){ return ((d.getDate()*7 + toMin(t)/10) % 6) === 0; }
+  function slotsFor(d, band, explicit){
+    var arr = slotTemplate(d, band);
+    if(explicit && arr.indexOf(explicit)<0) arr = [explicit].concat(arr);
+    return arr.filter(function(t){ return slotOk(d,t); });
+  }
+  function earliestDates(n, band, explicit){
+    var out=[], d=d0(new Date());
+    for(var i=0;i<30 && out.length<n;i++){ if(slotsFor(d,band,explicit).length) out.push(d); d=addDays(d,1); }
+    return out;
+  }
+  function nextWeekday(w){ var t=d0(new Date()); return addDays(t,(w-t.getDay()+7)%7); }
+  function mondayOfThisWeek(){ var t=d0(new Date()); return addDays(t,-((t.getDay()+6)%7)); }
+  function thisWeekday(w){ var d=addDays(mondayOfThisWeek(),(w+6)%7); return d < d0(new Date()) ? null : d; }
+  function nextWeekWeekday(w){ return addDays(mondayOfThisWeek(), 7+(w+6)%7); }
+
+  /* "내일 아침", "모레 오후", "토요일 점심", "오늘 저녁", "금요일 3시" … */
+  function parseWhen(s){
+    var today=d0(new Date()), band=null, explicit=null, target=null, note='';
+
+    if(/아침|오전|모닝/.test(s)) band='morning';
+    else if(/점심|런치/.test(s)) band='lunch';
+    else if(/오후|낮에|낮으/.test(s)) band='afternoon';
+    else if(/야간/.test(s)) band='night';
+    else if(/저녁|밤|퇴근/.test(s)) band='evening';
+
+    var tm=s.match(/(\d{1,2})시(?:\s*(반)|(\d{1,2})분)?/);
+    if(tm){
+      var h=+tm[1], mi=tm[2]?30:(tm[3]?+tm[3]:0);
+      var pm = /오후|저녁|밤|야간|퇴근/.test(s) || (!/오전|아침/.test(s) && h>0 && h<10);
+      if(/오전|아침/.test(s) && h===12) h=0; else if(pm && h<12) h+=12;
+      var tot=h*60+mi;
+      if(tot>=8*60 && tot<=21*60){ explicit=pad2(h)+':'+pad2(mi); band=bandOf(tot); }
+      else note='진료시간 밖';
+    }
+
+    var wm = s.match(/(월|화|수|목|금|토|일)요일/) || s.match(/(월|화|수|목|금|토|일)(?=$|[^가-힣])/);
+    if(/주말/.test(s) && !wm) wm=['토요일','토'];
+
+    if(wm){
+      var w=WD.indexOf(wm[1]);
+      if(/다음\s*주|담주/.test(s)) target=nextWeekWeekday(w);
+      else if(/이번\s*주/.test(s)) target=thisWeekday(w)||nextWeekday(w);
+      else target=nextWeekday(w);
+    } else if(/오늘|지금/.test(s)){
+      target=today;
+    } else if(/모레|모래/.test(s)){
+      target=addDays(today,2);
+    } else if(/글피/.test(s)){
+      target=addDays(today,3);
+    } else if(/내일|낼|명일/.test(s)){
+      target=addDays(today,1);
+    }
+
+    /* 이번 주 남은 시간 전부 */
+    if(!wm && !target && /이번\s*주/.test(s)){
+      var list=[], d=addDays(today,0);
+      for(var i=0;i<7 && list.length<3;i++){ if(slotsFor(d,band,explicit).length) list.push(d); d=addDays(d,1); }
+      return {dates:list, band:band, explicit:explicit, note:'이번 주', raw:s};
+    }
+
+    if(target && !openRange(target)){ note='휴진'; target=null; }
+    if(target && !slotsFor(target,band,explicit).length){
+      note = sameDay(target,today) ? '오늘 마감' : '마감';
+      target = null;
+    }
+
+    if(target){
+      var dates=[target], d2=target;
+      for(var j=0;j<10 && dates.length<3;j++){
+        d2=addDays(d2,1);
+        if(slotsFor(d2,band,explicit).length) dates.push(d2);
+      }
+      return {dates:dates, band:band, explicit:explicit, note:note, raw:s};
+    }
+    return {dates:earliestDates(3,band,explicit), band:band, explicit:explicit, note:note, raw:s};
+  }
+
+  function buildDates(list, band, explicit){
+    return list.map(function(d){
+      return {key:dLong(d), dow:WD[d.getDay()], day:shortLabel(d),
+        slots:slotsFor(d,band,explicit).map(function(t){ return {t:t, full:isFull(d,t)}; })};
+    }).filter(function(x){ return x.slots.length; });
+  }
+
+  function cut(s){ s=String(s); return s.length>42 ? s.slice(0,42)+'…' : s; }
+  function phoneIn(q){
+    var d=String(q).replace(/[^0-9]/g,'');
+    var m=d.match(/(01\d)(\d{3,4})(\d{4})/);
+    return m ? m[1]+'-'+m[2]+'-'+m[3] : null;
+  }
+  function recordBooking(b){ b.id=++bkSeq; bookings.push(b); return b; }
+
+  function finalizeBooking(dateLabel, time, item){
+    bookingCard(dateLabel, time, item);
+    nBook++;
+    markTime();
+    var cid = dashCard({tag:'예약 접수', title:dateLabel+' '+time+' · '+item,
+      body:'채팅에서 직접 접수\n**연락처 확인 중** → 실장님 확인 후 확정 문자',
+      foot:'실장님 확인 필요 · 접수 1건'});
+    pendingContact = {cardId:cid, when:dateLabel+' '+time};
+    return say('**'+dateLabel+' '+time+'**, '+item+'으로 접수했습니다.\n확정은 실장님이 확인 후 문자로 안내드립니다. **성함과 연락처**를 남겨주세요.');
+  }
+
+  function completeContact(ph){
+    var b=pendingContact; pendingContact=null;
+    if(b && b.cardId) updateCard(b.cardId, b.when+'\n연락처 '+ph+'\n실장님 확인 후 확정 문자');
+    dashCard({tag:'연락처 확보', type:'info', title:(b?b.when+' · ':'')+'연락처 확보',
+      body:ph+'\n확정 문자 발송 대기', foot:'실장님 액션 필요 · 1건'});
+    return say('감사합니다. 연락처 전달했습니다.\n실장님이 확인 후 확정 문자를 드리고, 통증이나 붓기가 심해지면 이 채널에 바로 남겨주세요.');
+  }
+
+  function askSchedule(w, item, ok, extra){
+    item = item || '상담 예약';
+    var dates = buildDates(w.dates, w.band, w.explicit);
+    if(!dates.length){
+      nHand++;
+      handoff('가능한 예약 시간 없음 → **실장님께 확인 요청**');
+      dashCard({tag:'예약 문의', type:'warn', title:'가능한 시간 안내 불가',
+        body:'요청: "'+cut(w.raw||'')+'"\n직접 확인 필요', foot:'실장님 액션 필요'});
+      return say('요청하신 시간대에 남은 자리가 없습니다.\n확인되지 않은 자리를 지어내지 않기 위해, 실장님께 확인 요청을 남겨두었습니다. 곧 연락드리겠습니다.');
+    }
+    var head;
+    if(w.note==='휴진') head='말씀하신 날은 휴진(일·공휴일)이라 가장 가까운 진료일로 안내드립니다.';
+    else if(w.note==='오늘 마감') head='오늘은 진료 시간이 끝났습니다. 가장 빠른 시간으로 안내드립니다.';
+    else if(w.note==='마감') head='말씀하신 시간대는 이미 지나 마감되어, 가장 가까운 시간으로 안내드립니다.';
+    else if(w.note==='진료시간 밖') head='그 시간은 진료 시간이 아니라, 가능한 시간대로 안내드립니다.';
+    else if(w.band==='night') head='야간진료는 화·목요일 **오후 9시까지**입니다. 가능한 시간을 확인했습니다.';
+    else if(w.explicit) head='**'+dRel(w.dates[0])+' '+ko12(w.explicit)+'**를 기준으로 확인했습니다.';
+    else if(w.band) head='**'+dRel(w.dates[0])+' '+BANDNAME[w.band]+'** 기준으로 가능한 시간입니다.';
+    else head='**'+dRel(w.dates[0])+'**부터 가능한 시간입니다.';
+    var msg = head+'\n아래에서 시간을 골라주세요.'+(extra?'\n'+extra:'');
+    var myId = runId;
+    return say(msg).then(function(){
+      if(myId!==runId) return;
+      scheduleWidget(item, dates, function(dl,t){
+        if(myId!==runId) return;
+        finalizeBooking(dl, t, item);
+      }, item==='스케일링' ? '스케일링 30분' : '상담 20분');
+    });
+  }
+
+  /* ================= 급한 증상 ================= */
+  var EMERG = {
+    chip:{tag:'치아 파절', title:'치아가 깨지거나 부러짐',
+      guide:'깨진 조각은 버리지 마시고 작은 통이나 봉투에 담아 가져오세요.\n깨진 면을 혀로 계속 만지거나 손으로 흔들면 더 쪼개질 수 있으니 그대로 두시고, 피가 나면 깨끗한 거즈로 10분 정도 꾹 눌러 주세요.\n드실 때는 반대쪽으로 씹어 주세요.'},
+    crown:{tag:'보철물 탈락', title:'보철물·크라운·틀니가 빠짐',
+      guide:'빠진 보철물은 억지로 끼우지 마시고 봉투에 담아 오세요.\n그 자리로 씹지 마시고, 잇몸이 아프거나 부으면 차가운 수건을 뺨에 10~15분 대 주세요.\n틀니 접착제로 다시 붙이는 건 피해 주세요.'},
+    implant:{tag:'임플란트 흔들림', title:'임플란트가 흔들림',
+      guide:'흔들리는 임플란트는 손대지 말고 그대로 두세요.\n그 쪽으로 씹으면 더 풀릴 수 있으니 반대쪽으로 드시고, 구강청결제로 헹구는 정도만 해 주세요.'},
+    avulse:{tag:'치아 탈구', title:'치아가 통째로 빠짐',
+      guide:'빠진 치아는 뿌리를 만지지 말고 우유(없으면 식염수)에 담아 오세요.\n마르면 다시 심을 확률이 떨어져서 30분 안에 오시는 게 가장 좋습니다.\n잇몸 출혈은 거즈로 눌러 주세요.'},
+    gum:{tag:'잇몸 출혈·부종', title:'잇몸이 붓거나 피가 남',
+      guide:'부은 쪽 볼에 차가운 수건을 10~15분씩 대 주세요.\n피가 나면 거즈로 10분 이상 꾹 물고 계시고, 뜨거운 음식·음주·흡연은 피해 주세요.'},
+    pain:{tag:'급성 통증', title:'갑자기 이가 아픔',
+      guide:'아픈 부위에 차가운 수건을 대면 도움이 됩니다.\n진통제는 원인과 복용 중인 약에 따라 달라서 제가 권해 드릴 수 없고, 원장님이나 약사 확인이 필요합니다. 임신 중이거나 혈전 관련 약을 드시면 꼭 먼저 확인해 주세요.'}
+  };
+
+  function detectEmerg(s){
+    var loose=/흔들|빠졌|빠짐|빠져|풀렸|탈락/.test(s);
+    if(/임플란트/.test(s) && loose) return 'implant';
+    if(/보철|크라운|틀니|브릿지|충전물|때움/.test(s) && (loose || /깨졌|부러|떨어/.test(s))) return 'crown';
+    if(/(이|니)가?빠졌|치아가빠/.test(s)) return 'avulse';
+    if(/깨졌|깨짐|깨져|부러졌|부러짐|쪼개|갈라/.test(s)) return 'chip';
+    if(loose) return 'crown';
+    if(/붓|부었|부어|부기|출혈|피나|피가/.test(s)) return 'gum';
+    if(/아프|아파|아픈|통증|시려|시린|찌릿|욱신|울린/.test(s)) return 'pain';
+    return null;
+  }
+
+  function emergFlow(e, q, ok){
+    var g=EMERG[e];
+    var item = '우선 진료 · '+g.tag;
+    return say('많이 놀라셨겠습니다. 지금 하실 수 있는 조치는 이렇습니다.\n\n'+g.guide+'\n\n얼굴이 심하게 붓고 열이 나거나, 출혈이 30분 넘게 멈추지 않고 어지러우면 119나 응급실로 바로 가 주세요.')
+      .then(function(){
+        if(!ok()) return;
+        nHand++;
+        handoff('급성 증상 문의 → **원장님·실장님께 즉시 전달** (진단·처방은 하지 않음)\n"'+cut(q)+'"');
+        dashCard({tag:g.tag, type:'warn', title:g.title+' 문의',
+          body:'"'+cut(q)+'"\n**AI가 진단·처방하지 않고 넘겼습니다**\n우선 예약 안내 중',
+          foot:'원장님 확인 필요 · 급성 증상'});
+        return say('제가 진단하거나 처방할 수는 없어서, 위 안내와 함께 이 내용을 원장님께 그대로 전달했습니다.\n가장 빠른 시간으로 자리를 잡아드리겠습니다.');
+      })
+      .then(function(){
+        if(!ok()) return;
+        var w = parseWhen(String(q).replace(/\s+/g,''));
+        if(!w.dates.length) w={dates:earliestDates(3,null,null), band:null, explicit:null, note:'', raw:q};
+        askSchedule(w, item, ok);
+      });
+  }
+
+  /* ================= 예약 변경·취소 ================= */
+  function changeFlow(a, q, ok){
+    var last = bookings.length ? bookings[bookings.length-1] : null;
+    if(!last){
+      nHand++;
+      handoff('예약 변경·취소 요청 → **실장님께 전달** (기존 예약 확인 필요)');
+      dashCard({tag:'변경·취소', type:'warn', title:'기존 예약 확인 필요',
+        body:'"'+cut(q)+'"\n환자 확인 후 처리', foot:'실장님 액션 필요'});
+      return say('예약 변경·취소를 도와드릴게요.\n이 대화에서 접수된 예약을 찾지 못했습니다. 성함과 연락처, 기존 예약 날짜를 알려주시면 실장님께 전달해 확인해 드립니다.\n지금 요청은 실장님께 남겨두었습니다.');
+    }
+    var info='**'+last.dateLabel+' '+last.time+' · '+last.item+'** (접수 상태)';
+    if(a.cancel){
+      nHand++;
+      handoff('예약 취소 접수 → **실장님 확인 후 처리**\n'+last.dateLabel+' '+last.time+' · '+last.item);
+      dashCard({tag:'예약 취소', type:'warn', title:last.dateLabel+' '+last.time+' 취소 요청',
+        body:last.item+'\n환자에게 "확인 후 문자" 안내', foot:'실장님 액션 필요'});
+      return say('접수된 예약이 확인됩니다.\n'+info+'\n\n취소 요청을 실장님께 전달했습니다. 취소 수수료·예약금 규정은 병원마다 달라서, 처리 후 문자로 안내드립니다.\n제가 임의로 취소 처리하지는 않았습니다.');
+    }
+    return say('접수된 예약이 확인됩니다.\n'+info+'\n\n어느 시간으로 옮길까요? 아래에서 골라주세요.').then(function(){
+      if(!ok()) return;
+      var w=parseWhen(String(q).replace(/\s+/g,''));
+      if(!w.dates.length) w={dates:earliestDates(3,null,null), band:null, explicit:null, note:'', raw:q};
+      var dates=buildDates(w.dates, w.band, w.explicit);
+      if(!dates.length) dates=buildDates(earliestDates(3,null,null), null, null);
+      scheduleWidget('예약 변경', dates, function(dl,t){
+        if(!ok()) return;
+        nHand++;
+        bookingCard(dl, t, last.item, '실장님 확인 후 변경 확정');
+        handoff('예약 변경 요청 → **실장님 확인 후 확정**\n'+last.dateLabel+' '+last.time+' → '+dl+' '+t);
+        dashCard({tag:'예약 변경', type:'warn', title:dl+' '+t+' 변경 요청',
+          body:last.dateLabel+' '+last.time+' → '+dl+' '+t+'\n'+last.item, foot:'실장님 확인 필요'});
+        say('**'+dl+' '+t+'**로 변경 요청을 접수했습니다.\n기존 예약은 실장님 확인 후 변경 확정되고, 확정되면 문자로 안내드립니다.');
+      }, '변경 요청');
+    });
+  }
+
+  /* ================= FAQ 처리 ================= */
+  function itemOf(s){
+    if(/스케일링|스켈링|치석/.test(s)) return '스케일링';
+    if(/임플란트/.test(s)) return '임플란트 상담';
+    if(/사랑니/.test(s)) return '사랑니 상담';
+    if(/교정/.test(s)) return '교정 상담';
+    if(/라미네이트|미백/.test(s)) return '미백·라미네이트 상담';
+    if(/검진|정기/.test(s)) return '정기검진';
+    if(/충치|신경|크라운|보철|때움/.test(s)) return '진료 상담';
+    return '상담 예약';
+  }
+
   function answerFor(q){
-    var s = q.replace(/\s+/g,'');
+    var s=q.replace(/\s+/g,'');
     function has(){ for(var i=0;i<arguments.length;i++){ if(s.indexOf(arguments[i])>-1) return true; } return false; }
 
-    if(has('비용','가격','얼마','견적','비싸','금액')) return {k:'safe'};
-    if(has('주차','차','발렛')) return {k:'text', v:'네, '+F.park+'.\n차량 번호를 데스크에 알려주시면 바로 등록해 드립니다.'};
-    if(has('토요일','주말')) return {k:'text', v:F.sat+' 진료합니다. '+F.off+'입니다.\n원하시는 시간을 말씀해 주시면 접수해 드릴게요.'};
-    if(has('몇시','진료시간','영업','문여','마감','오늘')) return {k:'text', v:F.hours+' 진료합니다. '+F.night+'이고, '+F.lunch+'입니다. '+F.off+'입니다.'};
-    if(has('위치','어디','오시는','주소','찾아')) return {k:'text', v:F.where+'입니다.'};
-    if(has('사랑니')) return {k:'text', v:'사랑니 발치는 당일도 가능하지만, 잇몸에 묻힌 매복치는 CT 촬영 후 원장님이 판단하십니다.\n촬영과 진단 예약을 잡아드릴까요?'};
-    if(has('보험','실비','청구')) return {k:'text', v:'실비청구 서류는 진료 후 데스크에서 발급해 드립니다.\n보험 적용 여부는 치료 항목과 상태에 따라 달라서 원장님 확인이 필요합니다. 데스크에 전달해 두었습니다.', w:true};
-    if(has('예약','잡아','가능','상담','임플란트','교정','충치','라미네이트','크라운','신경')) return {k:'sched'};
-    if(has('감사','고마','수고','네','넵')) return {k:'text', v:'감사합니다. 필요하실 때 언제든 말씀해 주세요 :)\n진료 중에는 응답이 늦을 수 있지만, 이 채널은 24시간 열려 있습니다.'};
+    /* 1) 예약 변경·취소·미루기 (예약보다 먼저) */
+    if(/취소|변경|바꾸|바꿔|미루|미뤄|옮기|옮겨|당기|당겨|늦추|늦춰|연기/.test(s)) return {k:'change', cancel:/취소/.test(s)};
+
+    /* 2) 급한 증상 */
+    var e=detectEmerg(s);
+    if(e) return {k:'emerg', e:e};
+
+    /* 3) 의료법 안전장치 — 비용·견적·할인·구체적 치료 판단은 생성하지 않음 */
+    if(/비용|가격|얼마|견적|비싸|금액|할인|싸게|저렴|무이자|수가|가격표/.test(s)) return {k:'safe', label:'비용·견적 문의'};
+    if(/뽑아야|빼야|빼는게|해야하나|해야돼|해야되|치료해야|몇개|어떻게치료|치료법|얼마나걸|치료기간|언제나아/.test(s)) return {k:'safe', label:'진료 판단 문의'};
+
+    /* 4) 예약·상담 요청 */
+    if(/예약없이|예약안하고|안잡고|바로가도|지금가도|그냥가도/.test(s)) return {k:'walkin'};
+    if(/예약|상담|잡아|잡을|방문/.test(s)) return {k:'sched', when:parseWhen(s), item:itemOf(s)};
+    if(/가능|될까|되나|시간있|자리있/.test(s) && /(오늘|내일|모레|아침|점심|오후|저녁|밤|주말|요일|시|지금)/.test(s)) return {k:'sched', when:parseWhen(s), item:itemOf(s)};
+
+    /* 5) 서류·보험 서류 */
+    if(/진단서|영수증|통원확인|진료확인|확인서|서류|입퇴원|보험청구/.test(s)) return {k:'docs'};
+
+    /* 6) 결제·할부 */
+    if(/할부|카드|현금|계좌|간편결제|결제|페이|무통장|분할납부/.test(s)) return {k:'pay', ask:/할부|무이자|분할/.test(s)};
+
+    /* 7) 보험·실비 */
+    if(/보험|실비|청구/.test(s)) return {k:'insurance'};
+
+    /* 8) 진료 후 주의사항 */
+    if(/발치후|발치하고|발치한다음|뽑고나서|뽑은후|뽑고난|신경치료후|치료받고|치료후|주의사항|사후관리|임시충전|마취가|거즈|피가계속/.test(s)) return {k:'care', ext:/발치|뽑/.test(s)};
+
+    /* 9) 스케일링 */
+    if(/스케일링|스켈링|치석/.test(s)) return {k:'scale'};
+
+    /* 10) 어린이·소아 */
+    if(/어린이|아이|소아|애기|유치|아동|키즈/.test(s)) return {k:'child'};
+
+    /* 11) 휴무·진료시간 */
+    if(/일요일|공휴일|휴무|휴진|쉬는날/.test(s)) return {k:'info', v:F.off+'입니다.\n'+F.sat+' 진료합니다.'};
+    if(/토요일|주말/.test(s)) return {k:'info', v:F.sat+' 진료합니다. '+F.off+'입니다.\n원하시는 시간을 말씀해 주시면 자리를 잡아드릴게요.'};
+    if(/점심|런치/.test(s)) return {k:'info', v:F.lunch+'입니다.\n'+F.hours+' 진료하고, '+F.night+'입니다.'};
+    if(/야간/.test(s)) return {k:'info', v:F.night+'입니다.\n'+F.hours+'이고, '+F.lunch+'입니다.'};
+    if(/몇시|진료시간|영업시간|문여|마감|언제까지|오늘문/.test(s)) return {k:'hours'};
+
+    /* 12) 주차·위치 */
+    if(/주차|발렛|차가지고|차끌고/.test(s)) return {k:'info', v:'네, '+F.park+'.\n차량 번호를 데스크에 알려주시면 바로 등록해 드립니다.'};
+    if(/위치|어디|주소|찾아|오시는길|몇층|출구/.test(s)) return {k:'info', v:F.where+'입니다.'};
+
+    /* 13) 시술 일반 안내 */
+    if(/사랑니/.test(s)) return {k:'wisdom'};
+    if(/교정|미백|라미네이트/.test(s)) return {k:'treat', what:'교정·미백'};
+    if(/충치|신경치료|크라운|때움|보철|틀니/.test(s)) return {k:'treat', what:'보철·충치 진료'};
+
+    /* 14) 인사 */
+    if(/안녕|반가|하이|헬로/.test(s)) return {k:'info', v:'안녕하세요, ○○치과 AI 데스크입니다 :)\n진료 시간 안내, 예약 접수, 급한 증상 안내를 도와드립니다.\n예: "내일 아침 예약해줘" / "이가 깨졌어요" / "점심시간 몇 시예요?"'};
+    if(/감사|고마|수고/.test(s)) return {k:'info', v:'감사합니다. 필요하실 때 언제든 말씀해 주세요 :)\n이 채널은 24시간 열려 있습니다.'};
     return {k:'unknown'};
+  }
+
+  function safeFlow(a, q, ok){
+    return say('정확한 비용과 치료 여부는 제가 답변드리지 않습니다.\n'+a.label+'은(는) 치료 범위와 상태에 따라 달라지고, 판단은 원장님이 X-ray·CT와 직접 진료로 하셔야 합니다.').then(function(){
+      if(!ok()) return;
+      say('제가 지어낸 금액을 말씀드리면 오히려 상담에 방해가 됩니다. 이 문의는 실장님과 원장님께 **그대로 전달**했습니다.').then(function(){
+        if(!ok()) return;
+        nHand++;
+        handoff(a.label+' → **원장님·실장님께 즉시 전달**\nAI가 금액·치료 판단을 생성하지 않았습니다.');
+        dashCard({tag:'원장님 확인', type:'warn', title:a.label, body:'"'+cut(q)+'"\n**AI가 답변하지 않고 넘겼습니다**', foot:'실장님 액션 필요 · 의료 판단 건'});
+        offerChips(['상담 예약 잡기','진료시간 알려줘','주차 안내'], function(t){ freeAnswer(t); });
+      });
+    });
+  }
+
+  function docsFlow(q, ok){
+    return say('진단서·진료확인서·통원확인서·영수증·보험 청구 서류 모두 발급 가능합니다.\n진단서는 원장님 진료 후에 발급되고, 발급 수수료가 붙을 수 있어 데스크에서 안내드립니다.\n어떤 서류가 필요한지, 어디에 낼 서류인지(보험사·회사·학교) 알려주시면 미리 준비해 두겠습니다.').then(function(){
+      if(!ok()) return;
+      dashCard({tag:'서류 요청', type:'info', title:'서류 발급 문의', body:'"'+cut(q)+'"\n서류 종류·사용처 확인 후 준비', foot:'데스크 확인 · 발급 준비'});
+    });
+  }
+
+  function payFlow(a, q, ok){
+    return say('카드·현금·간편결제 모두 가능합니다.\n카드 할부는 카드사 기준에 따라 달라서 데스크에서 확인해 드립니다.'+(a.ask ? '\n무이자 할부·할인 적용 여부는 병원 정책이라 제가 확정해 말씀드리지 않고, 원장님·실장님께 전달했습니다.' : '')).then(function(){
+      if(!ok()) return;
+      if(a.ask){
+        nHand++;
+        dashCard({tag:'결제 문의', type:'info', title:'할부·무이자 적용 확인 필요', body:'"'+cut(q)+'"\n확정 답변은 데스크에서 안내', foot:'실장님 확인 필요'});
+      }
+    });
+  }
+
+  function scaleFlow(q, ok){
+    return say('스케일링은 **30분 내외**이고, 만 19세 이상은 **연 1회 건강보험**이 적용됩니다(본인부담금 있음).\n잇몸 상태에 따라 치료 범위가 달라지고, 정확한 적용은 접수 후 원장님이 확인합니다.\n편한 시간으로 잡아드릴까요?').then(function(){
+      if(!ok()) return;
+      offerChips(['내일 오전으로 잡아줘','이번 주 토요일 점심','나중에 할게요'], function(t){
+        if(t==='나중에 할게요'){ freeAnswer('감사합니다'); return; }
+        freeAnswer(t);
+      });
+    });
+  }
+
+  function childFlow(ok){
+    return say('어린이 진료도 합니다. 보호자 동반이 필요하고, 나이와 협조도에 따라 진료 범위가 달라서 원장님이 직접 봐야 합니다.\n편한 시간으로 상담을 잡아드릴까요?').then(function(){
+      if(!ok()) return;
+      offerChips(['이번 주 토요일 오전','내일 오후에 상담','아이가 아파요'], function(t){ freeAnswer(t); });
+    });
+  }
+
+  function careFlow(a, ok){
+    var txt = a.ext
+      ? '발치 후에는 이렇게 해 주세요.\n거즈는 2~3시간 꾹 물고 계시고, 24시간은 침을 뱉거나 빨대를 쓰지 마세요.\n흡연·음주·격한 운동·뜨거운 목욕은 24시간 피하시고, 미지근한 음식부터 드세요.\n출혈이 계속되면 새 거즈로 30분 더 눌러 주시고, 그래도 멈추지 않으면 이 채널에 남겨주세요.'
+      : '신경치료 후에는 이렇게 해 주세요.\n마취가 풀릴 때까지 2~3시간은 뜨거운 음식과 딱딱한 음식을 피해 주세요.\n임시 충전물이 빠지면 그 자리에 음식이 끼지 않게 하고 바로 연락 주세요.\n치료 부위가 며칠 시리거나 붓는 건 흔하지만, 붓기가 커지거나 열이 나면 원장님 확인이 필요합니다.';
+    return say(txt+'\n\n상태에 따라 다를 수 있어서, 걱정되시면 진료를 한 번 잡아드릴게요.');
+  }
+
+  function treatFlow(a, ok){
+    return say(a.what+'은 상담 20분과 사진·촬영 후 원장님이 직접 설명드립니다.\n비용과 기간은 상태에 따라 달라서 제가 말씀드리지 않고, 상담에서 항목별로 안내드립니다.\n상담 시간을 잡아드릴까요?').then(function(){
+      if(!ok()) return;
+      offerChips(['내일 오후에 상담','이번 주 토요일 상담','나중에 할게요'], function(t){
+        if(t==='나중에 할게요'){ freeAnswer('감사합니다'); return; }
+        freeAnswer(t);
+      });
+    });
+  }
+
+  function wisdomFlow(ok){
+    return say('사랑니 발치는 당일도 가능하지만, 잇몸에 묻힌 매복치는 CT 촬영 후 원장님이 판단하십니다.\n제가 "빼도 된다"고 말씀드릴 수 있는 부분이 아니라서요.\n촬영과 진단 예약을 잡아드릴까요?').then(function(){
+      if(!ok()) return;
+      offerChips(['내일 오전에 잡아줘','이번 주 토요일 점심','나중에 할게요'], function(t){
+        if(t==='나중에 할게요'){ freeAnswer('감사합니다'); return; }
+        freeAnswer(t);
+      });
+    });
+  }
+
+  function walkinFlow(ok){
+    return say('예약 없이 오셔도 접수는 되지만, 대기 시간은 제가 알 수 없어 지어내지 않겠습니다.\n시간을 잡아두시면 기다리지 않고 바로 진료받으실 수 있습니다.\n가장 빠른 시간을 잡아드릴까요?').then(function(){
+      if(!ok()) return;
+      offerChips(['가장 빠른 시간으로 잡아줘','진료시간 알려줘'], function(t){ freeAnswer(t); });
+    });
+  }
+
+  function hoursFlow(ok){
+    return say(F.hours+' 진료합니다.\n'+F.night+'이고, '+F.lunch+'입니다. '+F.off+'입니다.\n토요일은 '+F.sat+' 진료합니다.').then(function(){
+      if(!ok()) return;
+      offerChips(['내일 아침 예약해줘','토요일 점심 상담','주차 안내'], function(t){ freeAnswer(t); });
+    });
+  }
+
+  function insuranceFlow(ok){
+    return say('실비청구 서류는 진료 후 데스크에서 발급해 드립니다.\n보험 적용 여부는 치료 항목과 상태에 따라 달라서 원장님 확인이 필요합니다. 데스크에 전달해 두었습니다.').then(function(){
+      if(!ok()) return;
+      nHand++;
+      dashCard({tag:'확인 요청', type:'info', title:'보험 적용 여부 문의', body:'실비 서류는 안내, 적용 여부는 원장님 확인 필요', foot:'실장님 확인 필요'});
+    });
+  }
+
+  function infoFlow(v, ok){
+    return say(v).then(function(){
+      if(!ok()) return;
+      offerChips(['상담 예약 잡기','진료시간 알려줘','주차 안내'], function(t){ freeAnswer(t); });
+    });
+  }
+
+  function unknownFlow(q, ok){
+    return say('죄송합니다. 그 부분은 제가 정확히 안내드릴 수 있는 범위가 아닙니다.\n확인되지 않은 내용을 지어내지 않기 위해, 실장님께 바로 전달해 두었습니다. 곧 연락드리겠습니다.').then(function(){
+      if(!ok()) return;
+      nHand++;
+      handoff('안내 범위를 벗어난 질문 → **데스크로 이관**\nAI가 추측해서 답하지 않았습니다.');
+      dashCard({tag:'이관', type:'warn', title:'확인 필요 문의', body:'"'+cut(q)+'"\n담당자 답변 대기', foot:'실장님 확인 필요'});
+    });
   }
 
   function freeAnswer(q){
     var id = runId;
-    var ok = alive(id);
-    clock = '오후 10:41';
+    function ok(){ return id===runId; }
+    clock = nowClock();
+    var ph = phoneIn(q);
     hear(q).then(function(){
       if(!ok()) return;
+      if(pendingContact && ph){ completeContact(ph); return; }
       var a = answerFor(q);
-      if(a.k==='safe'){
-        say('정확한 비용과 치료 여부는 제가 답변드리지 않습니다.\n치료 범위와 상태에 따라 달라지고, 판단은 원장님이 직접 하셔야 합니다.').then(function(){
+      if(a.k==='change')   { changeFlow(a,q,ok); return; }
+      if(a.k==='emerg')    { emergFlow(a.e,q,ok); return; }
+      if(a.k==='safe')     { safeFlow(a,q,ok); return; }
+      if(a.k==='sched')    {
+        say('예약을 도와드릴게요. '+(a.item==='스케일링'?'스케일링은 30분 정도':'상담은 20분 정도')+'이고, 확정은 실장님 확인 후 문자로 안내드립니다.').then(function(){
           if(!ok()) return;
-          say('지어낸 금액을 말씀드리면 오히려 상담에 방해가 됩니다. 이 문의는 실장님과 원장님께 그대로 전달했습니다.');
-          nHand++;
-          handoff('확정 견적·진료 판단 요청 → **원장님께 즉시 전달**\nAI가 답변을 생성하지 않았습니다.');
-          dashCard({tag:'원장님 확인', type:'warn', title:'비용·치료 판단 문의', body:'"'+q.slice(0,40)+(q.length>40?'…':'')+'"\n**AI가 답변하지 않고 넘겼습니다**'});
+          askSchedule(a.when, a.item, ok);
         });
-      }else if(a.k==='text'){
-        say(a.v).then(function(){
-          if(!ok()) return;
-          if(a.w){
-            nHand++;
-            dashCard({tag:'확인 요청', type:'info', title:'보험 적용 여부 문의', body:'실비 서류는 안내, 적용 여부는 원장님 확인 필요'});
-          }
-          offerChips(['상담 예약 잡기','진료시간 알려줘','주차 안내'], function(t){
-            if(t==='상담 예약 잡기'){ runScenario('implant'); }
-            else if(t==='진료시간 알려줘'){ hear(t).then(function(){ say(F.hours+' 진료합니다. '+F.night+', '+F.lunch+'입니다. '+F.off+'입니다.'); }); }
-            else { hear(t).then(function(){ say('네, '+F.park+'.'); }); }
-          });
-        });
-      }else if(a.k==='sched'){
-        say('상담 예약을 도와드릴게요.\n상담은 20분 정도이고, 상담 당일 촬영까지 가능합니다.').then(function(){
-          if(!ok()) return;
-          scheduleWidget('상담 예약', [
-            {key:'12월 10일(목)', dow:'목', day:'12/10', slots:[{t:'19:00'},{t:'19:30'},{t:'20:00'}]},
-            {key:'12월 11일(금)', dow:'금', day:'12/11', slots:[{t:'18:30'},{t:'19:00'},{t:'19:30'}]},
-            {key:'12월 12일(토)', dow:'토', day:'12/12', slots:[{t:'12:00'},{t:'12:30'},{t:'13:30'}]}
-          ], function(d,t){
-            bookingCard(d, t, '상담 예약');
-            nBook++;
-            dashCard({tag:'예약 접수', title:d+' '+t+' · 상담 예약', body:'채팅에서 직접 접수된 신환'});
-            say('**'+d+' '+t+'**로 접수했습니다. 확정은 실장님 확인 후 문자로 안내드립니다.');
-          });
-        });
-      }else{
-        say('죄송합니다. 그 부분은 제가 정확히 안내드릴 수 있는 범위가 아닙니다.\n확인되지 않은 내용을 지어내지 않기 위해, 실장님께 바로 전달해 두었습니다. 곧 연락드리겠습니다.').then(function(){
-          if(!ok()) return;
-          nHand++;
-          handoff('안내 범위를 벗어난 질문 → **데스크로 이관**\nAI가 추측해서 답하지 않았습니다.');
-          dashCard({tag:'이관', type:'warn', title:'확인 필요 문의', body:'"'+q.slice(0,40)+(q.length>40?'…':'')+'"\n담당자 답변 대기'});
-        });
+        return;
       }
+      if(a.k==='docs')     { docsFlow(q,ok); return; }
+      if(a.k==='pay')      { payFlow(a,q,ok); return; }
+      if(a.k==='insurance'){ insuranceFlow(ok); return; }
+      if(a.k==='care')     { careFlow(a,ok); return; }
+      if(a.k==='scale')    { scaleFlow(q,ok); return; }
+      if(a.k==='child')    { childFlow(ok); return; }
+      if(a.k==='treat')    { treatFlow(a,ok); return; }
+      if(a.k==='wisdom')   { wisdomFlow(ok); return; }
+      if(a.k==='walkin')   { walkinFlow(ok); return; }
+      if(a.k==='hours')    { hoursFlow(ok); return; }
+      if(a.k==='info')     { infoFlow(a.v,ok); return; }
+      unknownFlow(q,ok);
     });
   }
 
@@ -855,7 +1334,7 @@
   var SC = {implant:scImplant, wisdom:scWisdom, info:scInfo, safe:scSafe};
 
   function runScenario(name){
-    reset();
+    reset(true);
     var id = runId;
     document.querySelectorAll('.sc').forEach(function(b){
       b.classList.toggle('active', b.dataset.s===name);
