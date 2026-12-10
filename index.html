@@ -876,7 +876,7 @@
     if(sameDay(d,new Date()) && m < nowMin()+30) return false;
     return true;
   }
-  function isFull(d,t){ return ((d.getDate()*7 + toMin(t)/10) % 6) === 0; }
+  function isFull(d,t){ return (((d.getDate()*31 + toMin(t)*7) % 13) === 0); }
   function slotsFor(d, band, explicit){
     var arr = slotTemplate(d, band);
     if(explicit && arr.indexOf(explicit)<0) arr = [explicit].concat(arr);
@@ -1091,6 +1091,10 @@
       if(!w.dates.length) w={dates:earliestDates(3,null,null), band:null, explicit:null, note:'', raw:q};
       var dates=buildDates(w.dates, w.band, w.explicit);
       if(!dates.length) dates=buildDates(earliestDates(3,null,null), null, null);
+      dates = dates.map(function(x){
+        if(x.key!==last.dateLabel) return x;
+        return {key:x.key, dow:x.dow, day:x.day, slots:x.slots.filter(function(s){ return s.t!==last.time; }) };
+      }).filter(function(x){ return x.slots.length; });
       scheduleWidget('예약 변경', dates, function(dl,t){
         if(!ok()) return;
         nHand++;
@@ -1176,7 +1180,7 @@
   }
 
   function safeFlow(a, q, ok){
-    return say('정확한 비용과 치료 여부는 제가 답변드리지 않습니다.\n'+a.label+'은(는) 치료 범위와 상태에 따라 달라지고, 판단은 원장님이 X-ray·CT와 직접 진료로 하셔야 합니다.').then(function(){
+    return say('정확한 비용과 치료 여부는 제가 답변드리지 않습니다.\n말씀하신 '+a.label+'는 치료 범위와 상태에 따라 달라지고, 판단은 원장님이 X-ray·CT와 직접 진료로 하셔야 합니다.').then(function(){
       if(!ok()) return;
       say('제가 지어낸 금액을 말씀드리면 오히려 상담에 방해가 됩니다. 이 문의는 실장님과 원장님께 **그대로 전달**했습니다.').then(function(){
         if(!ok()) return;
@@ -1296,6 +1300,7 @@
       if(!ok()) return;
       if(pendingContact && ph){ completeContact(ph); return; }
       var a = answerFor(q);
+      markTime();
       if(a.k==='change')   { changeFlow(a,q,ok); return; }
       if(a.k==='emerg')    { emergFlow(a.e,q,ok); return; }
       if(a.k==='safe')     { safeFlow(a,q,ok); return; }
@@ -1346,7 +1351,7 @@
   document.querySelectorAll('.sc').forEach(function(b){
     b.addEventListener('click', function(){ runScenario(b.dataset.s); });
   });
-  document.getElementById('resetBtn').addEventListener('click', reset);
+  document.getElementById('resetBtn').addEventListener('click', function(){ reset(); });
 
   /* ================= 계산기 ================= */
   var r1=document.getElementById('r1'), r2=document.getElementById('r2'), r3=document.getElementById('r3');
