@@ -25,7 +25,7 @@
   body{
     font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
     background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
-    font-size:15px; line-height:1.55;
+    font-size:15px; line-height:1.62; word-break:keep-all; overflow-wrap:break-word;
     background-image:radial-gradient(1200px 480px at 12% -10%, #E9F3FF 0%, rgba(233,243,255,0) 60%),
                      radial-gradient(900px 400px at 92% -6%, #E4FBF7 0%, rgba(228,251,247,0) 62%);
     background-repeat:no-repeat;
@@ -38,11 +38,11 @@
     gap:12px; padding:12px 22px; background:rgba(255,255,255,.82); backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line);
   }
-  .brand{display:flex; align-items:center; gap:9px}
+  .brand{display:flex; align-items:center; gap:9px; min-width:0}
   .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,var(--navy),var(--navy3));
     display:grid;place-items:center;color:#fff;flex:0 0 auto;box-shadow:0 4px 12px -4px rgba(10,31,60,.5)}
   .mark svg{width:17px;height:17px;display:block}
-  .bname{font-weight:800; letter-spacing:-.03em; font-size:16px}
+  .bname{font-weight:800; letter-spacing:-.03em; font-size:16px; white-space:nowrap}
   .bdemo{font-size:10.5px;font-weight:700;letter-spacing:.09em;color:var(--mint2);background:var(--mint-soft);
     border:1px solid var(--mint-line); padding:2px 7px;border-radius:6px}
   .tb-right{display:flex;align-items:center;gap:12px}
@@ -51,10 +51,10 @@
     padding:7px 12px; border-radius:9px; cursor:pointer; transition:.15s}
   .ghost:hover{border-color:#C9D6E6; color:var(--navy)}
 
-  main{max-width:1320px; margin:0 auto; padding:26px 22px 56px}
+  main{max-width:1320px; margin:0 auto; padding:32px 24px 64px}
 
   /* ---------- hero ---------- */
-  .hero{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,414px); gap:34px; align-items:center; margin:6px 0 24px}
+  .hero{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,414px); gap:38px; align-items:center; margin:10px 0 32px}
   .hero-copy{min-width:0}
   .hero-art{position:relative; border-radius:26px; overflow:hidden; border:1px solid #DCE7F6;
     background:linear-gradient(160deg,#EFF5FE,#E5F0FB); box-shadow:0 26px 50px -30px rgba(10,31,60,.5), 0 1px 2px rgba(10,31,60,.05)}
@@ -67,32 +67,65 @@
     box-shadow:0 0 0 3px rgba(18,194,174,.18)}
   .hero h1{font-size:clamp(24px,2.9vw,34px); line-height:1.24; letter-spacing:-.045em; font-weight:800; margin:0 0 12px; color:var(--navy)}
   .hero h1 em{font-style:normal; color:var(--mint2); position:relative}
-  .hero p{max-width:720px; margin:0; color:var(--gray); font-size:15px; line-height:1.66}
-  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .hero p{max-width:660px; margin:0; color:var(--gray); font-size:14.8px; line-height:1.72}
+  .hero p b{color:#0A7F72;font-weight:800;white-space:nowrap}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
   .hero-chips span{font-size:12.5px;font-weight:600;color:var(--navy2);background:#fff;border:1px solid var(--line);
     padding:6px 12px;border-radius:999px;box-shadow:0 1px 2px rgba(10,31,60,.04)}
   .hero-chips span b{color:var(--mint2);font-weight:800}
+  .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:20px}
+  .btn-k{display:inline-flex;align-items:center;gap:8px;font-size:13.6px;font-weight:800;letter-spacing:-.02em;
+    color:#fff;text-decoration:none;padding:11px 18px;border-radius:12px;
+    background:linear-gradient(145deg,#12C2AE,#0A8F81);box-shadow:0 8px 20px -10px rgba(10,143,129,.85);
+    transition:.15s;word-break:keep-all}
+  .btn-k:hover{transform:translateY(-1px);box-shadow:0 12px 24px -10px rgba(10,143,129,.9)}
+  .btn-k svg{width:17px;height:17px;flex:0 0 auto;display:block}
+  .hero-cta .note{font-size:12px;color:var(--gray2);line-height:1.5}
+  .hero-cta .note b{color:var(--navy2);font-weight:700}
+  .tb-cta{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;letter-spacing:-.02em;
+    color:#0A7F72;background:var(--mint-soft);border:1px solid var(--mint-line);padding:7px 11px;border-radius:9px;
+    text-decoration:none;white-space:nowrap;transition:.15s}
+  .tb-cta:hover{background:#D8F6F1;border-color:#9FE3D8}
+  .tb-cta svg{width:14px;height:14px;flex:0 0 auto;display:block}
+ 
+  /* ---------- contact band ---------- */
+  .cta-band{margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:18px 26px;flex-wrap:wrap;
+    padding:26px 30px;border-radius:var(--radius);color:#fff;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#0A1F3C,#14375F 62%,#0F4B58);box-shadow:0 20px 40px -26px rgba(10,31,60,.65)}
+  .cta-band::after{content:"";position:absolute;right:-60px;top:-90px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,rgba(18,194,174,.34),rgba(18,194,174,0) 68%);pointer-events:none}
+  .cta-tx{position:relative;z-index:1;min-width:0}
+  .cta-eyebrow{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.09em;color:#8FE3D8;margin-bottom:7px}
+  .cta-band h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.04em;line-height:1.35;color:#fff}
+  .cta-band p{margin:7px 0 0;font-size:13px;line-height:1.68;color:rgba(255,255,255,.76);max-width:640px}
+  .cta-band p b{color:#8FE3D8;font-weight:800}
+  .cta-act{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:7px;flex:0 0 auto}
+  .cta-act .btn-k{background:linear-gradient(145deg,#14CBB6,#0AA593);box-shadow:0 10px 22px -10px rgba(0,0,0,.6)}
+  .cta-url{font-size:11.5px;color:rgba(255,255,255,.6);letter-spacing:.01em}
+  .cta-url a{color:rgba(255,255,255,.78);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.28)}
+  .cta-url a:hover{color:#fff}
 
   /* ---------- feature strip ---------- */
-  .feats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:0 0 18px}
-  .feat{display:flex; align-items:center; gap:13px; padding:13px 15px; border:1px solid var(--line); border-radius:16px;
+  .feats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:0 0 26px}
+  .feat{display:flex; align-items:center; gap:15px; padding:16px 18px; border:1px solid var(--line); border-radius:16px;
     background:linear-gradient(180deg,#fff,#FBFDFF); box-shadow:var(--shadow)}
   .feat-ic{width:54px;height:54px;flex:0 0 auto;border-radius:15px;background:#fff;border:1px solid #E8EFF8;
     display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 14px -12px rgba(10,31,60,.55)}
   .feat-ic img{width:100%;height:100%;object-fit:contain;display:block}
-  .feat-tx{min-width:0}
-  .feat-tx b{display:block;font-size:13.6px;font-weight:800;color:var(--navy);letter-spacing:-.025em;line-height:1.4}
-  .feat-tx p{margin:2px 0 0;font-size:12.1px;color:var(--gray);line-height:1.5}
+  .feat-tx{flex:1 1 auto; min-width:0}
+  .feat-tx > b{display:block;font-size:14px;font-weight:800;color:var(--navy);letter-spacing:-.025em;line-height:1.42}
+  .feat-tx p{margin:4px 0 0;font-size:12.6px;color:var(--gray);line-height:1.6}
+  .feat-tx p b{color:#0A7F72;font-weight:800;white-space:nowrap}
 
   /* ---------- stage ---------- */
-  .stage{display:grid; grid-template-columns:236px minmax(0,1fr) 372px; gap:16px; align-items:start}
+  .stage{display:grid; grid-template-columns:236px minmax(0,1fr) 372px; gap:20px; align-items:start}
   .panel{background:var(--white); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
 
   /* rail */
-  .rail{padding:16px 14px; display:flex; flex-direction:column; gap:9px}
+  .rail{padding:18px 16px; display:flex; flex-direction:column; gap:11px}
   .rail-t{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--gray2);padding:2px 2px 4px;text-transform:uppercase}
   .sc{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;cursor:pointer;
-    background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 12px;transition:.15s;color:var(--ink)}
+    background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 14px;transition:.15s;color:var(--ink)}
   .sc b{font-size:11px;font-weight:800;color:var(--mint2);background:var(--mint-soft);border-radius:6px;
     width:22px;height:20px;display:grid;place-items:center;flex:0 0 auto;margin-top:1px}
   .sc span{font-size:13.2px;font-weight:600;line-height:1.4;letter-spacing:-.02em}
@@ -100,7 +133,8 @@
   .sc.active{border-color:var(--mint);background:#F7FEFC;box-shadow:0 0 0 3px rgba(18,194,174,.1)}
   .sc.safe b{color:#B45309;background:var(--warn-soft)}
   .sc.safe:hover,.sc.safe.active{border-color:#F0B48A;background:#FFFCFA;box-shadow:0 0 0 3px rgba(240,180,138,.14)}
-  .rail-hint{font-size:11.5px;color:var(--gray2);line-height:1.5;padding:8px 4px 2px;border-top:1px dashed var(--line);margin-top:2px}
+  .rail-hint{font-size:11.5px;color:var(--gray2);line-height:1.65;padding:12px 4px 4px;border-top:1px dashed var(--line);margin-top:3px}
+  .rail-hint b{color:#0A7F72;font-weight:800;white-space:nowrap}
 
   /* chat */
   .chat{display:flex;flex-direction:column;height:604px}
@@ -235,13 +269,13 @@
   .stat .l{font-size:10.5px;color:var(--gray2);margin-top:1px}
 
   /* calculator */
-  .calc{margin-top:18px;padding:24px 26px 22px}
-  .calc-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .calc{margin-top:24px;padding:30px 30px 28px}
+  .calc-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
   .calc-h h2{font-size:20px;margin:0;letter-spacing:-.035em;color:var(--navy)}
-  .calc-h p{margin:5px 0 0;font-size:13px;color:var(--gray)}
+  .calc-h p{margin:7px 0 0;font-size:13px;color:var(--gray)}
   .calc-badge{font-size:11.5px;font-weight:700;color:var(--navy2);background:#F1F6FC;border:1px solid #DEE9F6;
     padding:6px 11px;border-radius:9px}
-  .calc-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px}
+  .calc-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:24px}
   .fld label{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--gray);font-weight:600;margin-bottom:9px}
   .fld label b{font-size:15px;color:var(--navy);font-weight:800;letter-spacing:-.02em}
   input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;
@@ -249,7 +283,7 @@
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:#fff;
     border:3px solid var(--mint);cursor:pointer;box-shadow:0 2px 6px rgba(10,31,60,.18)}
   input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--mint);cursor:pointer}
-  .calc-out{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+  .calc-out{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
   .out{background:linear-gradient(180deg,#F8FCFB,#F4F9F8);border:1px solid var(--mint-line);border-radius:14px;padding:15px 16px}
   .out .l{font-size:11.5px;color:#0A7F72;font-weight:700;letter-spacing:-.01em}
   .out .v{font-size:26px;font-weight:800;letter-spacing:-.045em;color:var(--navy);line-height:1.2;margin-top:5px}
@@ -266,11 +300,14 @@
   .ratio-legend .sa{background:#12C2AE}
   .ratio-legend .sb{background:#C6D2E2}
   .ratio-legend b{color:var(--navy2);font-variant-numeric:tabular-nums}
-  .calc-note{margin:16px 0 0;font-size:12px;color:var(--gray2);line-height:1.65;display:flex;gap:7px;align-items:flex-start}
-  .calc-note b{color:var(--navy2)}
+  .calc-note{margin:20px 0 0;font-size:12px;color:var(--gray2);line-height:1.72;display:flex;gap:7px;align-items:flex-start}
+  .calc-note b{color:#0A7F72}
 
-  footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;
-    gap:14px;flex-wrap:wrap;font-size:11.8px;color:var(--gray2);line-height:1.6}
+  footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;
+    gap:6px 14px;flex-wrap:wrap;font-size:11.8px;color:var(--gray2);line-height:1.72}
+  .ft-contact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--gray)}
+  .ft-contact a{color:#0A7F72;font-weight:700;text-decoration:none;border-bottom:1px solid var(--mint-line)}
+  .ft-contact a:hover{border-bottom-color:#12C2AE}
 
   #toast{position:fixed;right:16px;bottom:18px;z-index:60;display:none;align-items:center;gap:8px;
     background:var(--navy);color:#fff;border:0;font:inherit;font-size:12.5px;font-weight:700;padding:11px 15px;
@@ -305,27 +342,27 @@
     .feats{margin-bottom:14px}
     .feat{padding:10px 12px; gap:11px}
     .feat-ic{width:46px;height:46px;border-radius:13px}
-    .feat-tx b{font-size:12.8px}
-    .feat-tx p{font-size:11.5px}
+    .feat-tx > b{font-size:13.2px}
+    .feat-tx p{font-size:12px}
     .rail-hint{display:none}
     .chat,.dash{height:calc(100vh - 300px); min-height:400px}
   }
   @media (max-width:880px){
-    main{padding:18px 14px 40px}
+    main{padding:20px 15px 44px}
     .topbar{padding:10px 14px}
     .tbp{display:none}
     .hero{grid-template-columns:1fr; gap:16px; margin-bottom:16px}
     .hero-art{max-width:380px; margin:0 auto; border-radius:22px}
     .feats{gap:10px; margin-bottom:14px}
-    .feat{padding:11px 13px}
+    .feat{padding:13px 14px}
     .feat-ic{width:46px;height:46px}
     .stage{grid-template-columns:1fr}
     .rail{grid-template-columns:1fr 1fr}
     .sc span{font-size:12.5px}
     .chat{height:560px}
     .dash{height:auto; max-height:520px}
-    .calc{padding:20px 16px}
-    .calc-grid{grid-template-columns:1fr;gap:16px}
+    .calc{padding:24px 17px;margin-top:18px}
+    .calc-grid{grid-template-columns:1fr;gap:20px}
     .calc-out{grid-template-columns:1fr 1fr;gap:10px}
     .calc-out .out:first-child{grid-column:1 / -1}
     .hero h1{font-size:25px}
@@ -334,10 +371,10 @@
     .feats{grid-template-columns:1fr}
   }
   @media (max-width:430px){
-    main{padding:14px 10px 32px}
+    main{padding:16px 12px 36px}
     .topbar{padding:9px 11px}
     .bname{font-size:15px}
-    .ghost{font-size:11.5px;padding:6px 9px}
+    .ghost{font-size:11px;padding:6px 8px;white-space:nowrap}
     .chat-head{padding:11px 11px;gap:9px}
     .cl-logo{width:32px;height:32px;border-radius:10px}
     .cl-name{font-size:13.4px}
@@ -346,13 +383,25 @@
     .hero h1{font-size:22px;letter-spacing:-.04em}
     .hero p{font-size:13.5px}
     .hero-art{max-width:292px; border-radius:20px}
-    .feat{padding:10px 11px; gap:10px}
+    .feat{padding:12px 12px; gap:11px}
     .feat-ic{width:42px;height:42px;border-radius:12px}
-    .feat-tx b{font-size:12.6px}
-    .feat-tx p{font-size:11.4px}
+    .feat-tx > b{font-size:12.8px}
+    .feat-tx p{font-size:11.8px}
     .hero-chips span{font-size:11.5px;padding:5px 9px}
+    .hero-cta{margin-top:14px;gap:8px}
+    .btn-k{font-size:12.8px;padding:10px 14px;gap:7px}
+    .hero-cta .note{font-size:11.3px}
+    .tb-cta{font-size:11.3px;padding:7px;gap:0;border-radius:9px}
+    .tb-cta .tb-cta-tx{display:none}
+    .tb-right{gap:7px}
+    .cta-band{margin-top:18px;padding:20px 16px;gap:14px}
+    .cta-band h2{font-size:16.4px}
+    .cta-band p{font-size:12.2px}
+    .cta-act{width:100%;align-items:stretch}
+    .cta-act .btn-k{justify-content:center}
+    .cta-url{text-align:center;font-size:11px}
     .rail{padding:12px 10px;gap:8px}
-    .sc{padding:9px 10px;gap:8px}
+    .sc{padding:10px 11px;gap:8px}
     .sc span{font-size:12px}
     .chat{height:600px}
     .chat-body{padding:14px 11px 4px}
@@ -391,6 +440,10 @@
   </div>
   <div class="tb-right">
     <span class="tbp">24시 AI 실장 상담 · ○○치과 시연</span>
+    <a class="tb-cta" href="https://open.kakao.com/o/shPJkZ0i" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-3.9-.9L3 21l1.9-5.4A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg>
+      <span class="tb-cta-tx">카카오톡 문의</span>
+    </a>
     <button class="ghost" id="resetBtn">처음부터 다시</button>
   </div>
 </header>
@@ -400,11 +453,18 @@
     <div class="hero-copy">
       <span class="eyebrow"><i></i> 클리닉온 ClinicOn · 24시 AI 실장 상담</span>
       <h1>밤 9시 이후 들어온 첫 방문 문의,<br>지금 <em>어디로</em> 가고 있나요?</h1>
-      <p>데스크가 퇴근한 뒤 도착한 카톡·네이버 톡톡 문의는 다음 날 아침까지 그대로 쌓입니다. 클리닉온 24시 AI 실장은 1초 만에 답하고 상담 예약까지 접수합니다. 단, <b>의료 판단과 확정 견적은 절대 지어내지 않고</b> 원장님·실장님께 그대로 넘깁니다.</p>
+      <p>퇴근 후 카톡·톡톡 문의는 아침까지 쌓입니다. <b>1초 응대</b>·<b>예약 접수</b>는 클리닉온, <b>의료 판단·견적</b>은 원장님께.</p>
       <div class="hero-chips">
         <span><b>1초</b> 응대 · 24시간</span>
         <span><b>예약 접수</b>까지 자동</span>
-        <span><b>의료 판단</b>은 원장님께 즉시 이관</span>
+        <span><b>의료 판단</b>은 원장님께</span>
+      </div>
+      <div class="hero-cta">
+        <a class="btn-k" href="https://open.kakao.com/o/shPJkZ0i" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-3.9-.9L3 21l1.9-5.4A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg>
+          카카오톡으로 무료 파일럿·진단 문의
+        </a>
+        <span class="note"><b>1주일 무료</b> 파일럿 · <b>무료</b> AI 노출 진단 · 카카오톡 1:1</span>
       </div>
     </div>
     <div class="hero-art">
@@ -415,15 +475,15 @@
   <section class="feats" aria-label="클리닉온 핵심 기능">
     <div class="feat">
       <span class="feat-ic"><img src="assets/icon-night.png" alt="" width="256" height="256" loading="lazy" decoding="async"></span>
-      <div class="feat-tx"><b>밤·주말 문의도 1초 응대</b><p>데스크가 비어 있는 시간에도 카톡·톡톡 문의에 바로 답합니다.</p></div>
+      <div class="feat-tx"><b>밤·주말 문의도 1초 응대</b><p>데스크 없어도 <b>1초 응대</b></p></div>
     </div>
     <div class="feat">
       <span class="feat-ic"><img src="assets/icon-shield.png" alt="" width="256" height="256" loading="lazy" decoding="async"></span>
-      <div class="feat-tx"><b>의료 판단은 원장님께</b><p>비용·치료 방향은 AI가 지어내지 않고 확인 요청으로 넘깁니다.</p></div>
+      <div class="feat-tx"><b>의료 판단은 원장님께</b><p>비용·치료는 <b>지어내지 않고</b> 이관</p></div>
     </div>
     <div class="feat">
       <span class="feat-ic"><img src="assets/icon-calendar.png" alt="" width="256" height="256" loading="lazy" decoding="async"></span>
-      <div class="feat-tx"><b>예약은 알림판으로 접수</b><p>상담 예약이 잡히면 실장님 카톡 알림판에 카드로 쌓입니다.</p></div>
+      <div class="feat-tx"><b>예약은 알림판으로 접수</b><p>예약은 <b>실장님 카톡에</b> 바로 접수</p></div>
     </div>
   </section>
 
@@ -435,7 +495,7 @@
       <button class="sc" data-s="wisdom"><b>02</b><span>토요일 오후<br>사랑니 발치 여부</span></button>
       <button class="sc" data-s="info"><b>03</b><span>주차·진료시간<br>정확한 안내</span></button>
       <button class="sc safe" data-s="safe"><b>04</b><span>비용·치료 판단<br>안전장치 시연</span></button>
-      <div class="rail-hint">01 → 04 순서로 보여주면 가장 설득력이 큽니다. 04가 이 제안의 핵심입니다.</div>
+      <div class="rail-hint">01 → 04 순서로 보여주세요. <b>04가 핵심</b>입니다.</div>
     </aside>
 
     <!-- chat -->
@@ -467,7 +527,7 @@
         <span class="count zero" id="count">0</span>
       </div>
       <div class="dash-body" id="dashBody">
-        <div class="dash-empty"><b>아직 알림이 없습니다</b>왼쪽에서 시나리오를 누르면<br>예약·이관 알림이 실시간으로 쌓입니다.</div>
+        <div class="dash-empty"><b>아직 알림이 없습니다</b>시나리오를 누르면<br>알림이 실시간으로 쌓입니다.</div>
       </div>
       <div class="dash-foot">
         <div class="stat"><div class="v num" id="statBook">0</div><div class="l">야간·주말 예약 접수</div></div>
@@ -482,7 +542,7 @@
     <div class="calc-h">
       <div>
         <h2>놓친 문의, 얼마인가요?</h2>
-        <p>지금 병원 상황에 맞춰 숫자를 움직여 보세요. 보수적으로 계산했습니다.</p>
+        <p>숫자를 움직여 보세요. 보수적으로 계산했습니다.</p>
       </div>
       <span class="calc-badge">도입비 월 35만 원 기준</span>
     </div>
@@ -528,11 +588,28 @@
       </div>
     </div>
 
-    <p class="calc-note"><span>※</span><span>실제 값은 병원마다 다릅니다. 그래서 <b>1주일 무료 파일럿</b>을 먼저 제안합니다 — 7일 동안 실제로 잡힌 예약 건수를 보고 결정하시면 됩니다.</span></p>
+    <p class="calc-note"><span>※</span><span><b>1주일 무료 파일럿</b> — 7일 동안 잡힌 예약 숫자만 보고 결정하세요.</span></p>
+  </section>
+
+  <!-- contact -->
+  <section class="cta-band" aria-label="도입·무료 진단 문의">
+    <div class="cta-tx">
+      <span class="cta-eyebrow">문의 · 무료 파일럿 · 무료 진단</span>
+      <h2>우리 병원은 밤에 몇 건을 놓치고 있을까요?</h2>
+      <p>무료 파일럿과 무료 AI 노출 진단, <b>카카오톡 1:1</b>로 바로 답장드립니다.</p>
+    </div>
+    <div class="cta-act">
+      <a class="btn-k" href="https://open.kakao.com/o/shPJkZ0i" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-3.9-.9L3 21l1.9-5.4A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg>
+        카카오톡 1:1 문의
+      </a>
+      <span class="cta-url"><a href="https://open.kakao.com/o/shPJkZ0i" target="_blank" rel="noopener noreferrer">open.kakao.com/o/shPJkZ0i</a></span>
+    </div>
   </section>
 
   <footer>
-    <span>이 페이지는 시연용 데모입니다. 병원명·진료시간·주차 정보는 실제 안내문으로 교체됩니다.</span>
+    <span>시연용 데모입니다. 병원 정보는 실제 안내문으로 교체됩니다.</span>
+    <span class="ft-contact">문의 · <a href="https://open.kakao.com/o/shPJkZ0i" target="_blank" rel="noopener noreferrer">카카오톡 1:1 오픈채팅</a> · open.kakao.com/o/shPJkZ0i</span>
     <span>클리닉온 ClinicOn · 데모 v1.5</span>
   </footer>
 </main>
@@ -727,8 +804,8 @@
   function reset(keepChips){
     runId++;
     bookings=[]; pendingContact=null;
-    chatBody.innerHTML='<div class="empty-hint"><b>여기서 바로 시연하실 수 있습니다</b>왼쪽 시나리오 4개를 누르거나,<br>아래에 환자처럼 직접 입력해 보세요.</div>';
-    clearChips(); dashBody.innerHTML='<div class="dash-empty"><b>아직 알림이 없습니다</b>왼쪽에서 시나리오를 누르면<br>예약·이관 알림이 실시간으로 쌓입니다.</div>';
+    chatBody.innerHTML='<div class="empty-hint"><b>여기서 바로 시연됩니다</b>시나리오 4개를 누르거나,<br>환자처럼 직접 입력해 보세요.</div>';
+    clearChips(); dashBody.innerHTML='<div class="dash-empty"><b>아직 알림이 없습니다</b>시나리오를 누르면<br>알림이 실시간으로 쌓입니다.</div>';
     countEl.textContent='0'; countEl.classList.add('zero');
     document.getElementById('statBook').textContent='0';
     document.getElementById('statHand').textContent='0';
