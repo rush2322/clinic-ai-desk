@@ -473,7 +473,7 @@
 
   <footer>
     <span>이 페이지는 시연용 데모입니다. 병원명·진료시간·주차 정보는 실제 안내문으로 교체됩니다.</span>
-    <span>클리닉온 ClinicOn · 데모 v1.3</span>
+    <span>클리닉온 ClinicOn · 데모 v1.4</span>
   </footer>
 </main>
 
@@ -684,12 +684,29 @@
   function markTime(){ document.getElementById('statTime').textContent='1초'; }
 
   /* ================= 시나리오 1 : 밤 10시 임플란트 ================= */
+  /* 후보일: 접속한 날(서울)의 '내일'부터 3일. 밤 10시 상담이라 오늘은 이미 진료가 끝나 내일부터 제안하고,
+     일요일(휴진)은 건너뛰며, 토요일은 오전~오후 2시 슬롯으로 바꾼다. */
+  function implantDates(){
+    var out=[], d=addDays(d0(seoulNow()),1);
+    for(var i=0;i<10 && out.length<3;i++){
+      var w=d.getDay(), slots=[];
+      if(w===6){
+        slots=[{t:'12:00',full:true},{t:'12:30'},{t:'13:30'}];
+      }else if(w!==0){
+        slots=['18:30','19:00','19:30','20:00'].filter(function(t){ return slotOk(d,t); }).slice(0,3)
+              .map(function(t){ return {t:t, full:isFull(d,t)}; });
+      }
+      if(slots.length) out.push({key:dRel(d), dow:WD[w], day:shortLabel(d), slots:slots});
+      d=addDays(d,1);
+    }
+    return out;
+  }
   async function scImplant(id){
     var ok = alive(id);
     clock='오후 10:12';
     await hear('안녕하세요, 임플란트 상담 가능할까요? 밤에는 휴대폰만 볼 수 있어서요.');
     if(!ok()) return;
-    await say('안녕하세요, ○○치과입니다 :)\n지금 바로 답변 도와드릴게요. 임플란트 상담은 평일 저녁 7시 이후와 토요일 오전에도 가능합니다.');
+    await say('안녕하세요, ○○치과입니다 :)\n지금 바로 답변 도와드릴게요. 임플란트 상담은 평일 저녁 7시 이후와 토요일(오전 9시~오후 2시)에도 가능합니다.');
     if(!ok()) return;
     markTime();
     await say('불편한 위치가 어디신가요? 상담은 20분 정도 걸립니다.');
@@ -702,11 +719,7 @@
           if(!ok()) return;
           await say('원하시는 시간을 골라주세요.');
           if(!ok()) return;
-          scheduleWidget('상담 예약', [
-            {key:'12월 10일(목)', dow:'목', day:'12/10', slots:[{t:'19:00'},{t:'19:30'},{t:'20:00'}]},
-            {key:'12월 11일(금)', dow:'금', day:'12/11', slots:[{t:'18:30'},{t:'19:00'},{t:'19:30'}]},
-            {key:'12월 12일(토)', dow:'토', day:'12/12', slots:[{t:'12:00',full:true},{t:'12:30'},{t:'13:30'}]}
-          ], function(dateLabel, time){
+          scheduleWidget('상담 예약', implantDates(), function(dateLabel, time){
             if(!ok()) return;
             clock = '오후 10:14';
             bookingCard(dateLabel, time, slot);
@@ -734,6 +747,7 @@
   /* ================= 시나리오 2 : 토요일 사랑니 ================= */
   async function scWisdom(id){
     var ok = alive(id);
+    var nextSat = addDays(nextWeekday(6),7);   /* '다음 주 토요일' = 이번 주 토요일 + 7일 */
     clock='토요일 오후 1:12';
     await hear('토요일 오후에 사랑니 뺄 수 있나요? 오늘 바로 하고 싶은데요.');
     if(!ok()) return;
@@ -748,11 +762,11 @@
       hear(t).then(function(){
         if(!ok()) return;
         if(t.indexOf('다음')===0){
-          say('네, 다음 주 토요일(12/19) 오전 11시로 접수해 드리겠습니다.\n촬영 후 원장님 판단 순서로 진행됩니다.').then(function(){
+          say('네, 다음 주 토요일('+shortLabel(nextSat)+') 오전 11시로 접수해 드리겠습니다.\n촬영 후 원장님 판단 순서로 진행됩니다.').then(function(){
             if(!ok()) return;
-            bookingCard('12월 19일(토)', '11:00', '사랑니 CT 촬영 + 진단');
+            bookingCard(dLong(nextSat), '11:00', '사랑니 CT 촬영 + 진단');
             nBook++;
-            dashCard({tag:'예약 접수', time:'오후 1:13', title:'12/19(토) 11:00 · 사랑니 CT + 진단', body:'신환 · 사랑니 발치 상담\n발치 여부는 촬영 후 원장님 판단'});
+            dashCard({tag:'예약 접수', time:'오후 1:13', title:shortLabel(nextSat)+'('+WD[6]+') 11:00 · 사랑니 CT + 진단', body:'신환 · 사랑니 발치 상담\n발치 여부는 촬영 후 원장님 판단'});
           });
         }else{
           bookingCard('오늘(토)', '13:30', '사랑니 CT 촬영 + 진단');
@@ -768,28 +782,51 @@
   /* ================= 시나리오 3 : 주차·진료시간 ================= */
   async function scInfo(id){
     var ok = alive(id);
-    clock='오후 7:48';
+    /* 시나리오 시계: 평일 저녁. 오늘이 평일이면 오늘, 토·일이면 다음 평일에 맞춰
+       요일·진료마감·예약 날짜를 실제 날짜와 어긋나지 않게 계산한다. */
+    var tn=d0(seoulNow()), wt=tn.getDay();
+    var wdToday=WD[wt], openToday=(wt>=1&&wt<=5);
+    var vd=tn;
+    if(!openToday){
+      vd=addDays(tn,1);
+      while(vd.getDay()===0 || vd.getDay()===6) vd=addDays(vd,1);
+    }
+    var wv=vd.getDay(), wdVisit=WD[wv];
+    var night=(wv===2||wv===4);
+    var closeTxt = night ? '오후 9시' : '오후 8시';
+    var slotT = night ? '20:30' : '20:00';        /* 마감 30분 전 */
+    var slotKo = ko12(slotT);
+    var slotShort = slotKo.replace('오후 ','');
+    var slotRo = /분$/.test(slotKo) ? '으로' : '로';   /* 8시로 / 8시 30분으로 */
+    var vdLabel = openToday ? '오늘('+wdVisit+')' : shortLabel(vd)+'('+wdVisit+')';
+    var vdRel = openToday ? '오늘' : (sameDay(vd,addDays(tn,1)) ? '내일' : '모레');
+    var openTxt;
+    if(openToday) openTxt = '오늘은 '+wdToday+'요일이라 '+closeTxt+'까지 진료합니다.';
+    else if(wt===6) openTxt = '오늘은 토요일이라 오후 2시에 진료를 마쳤습니다. 다음 진료는 '+wdVisit+'요일 오전 10시부터입니다.';
+    else openTxt = '오늘은 일요일이라 휴진입니다. 다음 진료는 '+wdVisit+'요일 오전 10시부터입니다.';
+    clock = night ? '오후 8:00' : '오후 7:30';
     await hear('주차 되나요? 그리고 오늘 몇 시까지 진료해요?');
     if(!ok()) return;
-    await say('네, '+F.park+'.\n오늘은 목요일이라 '+F.night+' 운영합니다. '+F.lunch+'입니다.');
+    await say('네, '+F.park+'.\n'+openTxt+' '+F.lunch+'입니다.');
     if(!ok()) return;
     markTime();
     await hear('그럼 지금 가면 대기 없이 볼 수 있어요?');
     if(!ok()) return;
-    await say('지금 대기 환자가 있는지는 제가 확인할 수 없어서, 없는 답을 지어내지 않겠습니다.\n30분 뒤인 오후 8시로 자리를 잡아두면 기다리지 않고 바로 진료받으실 수 있습니다.');
+    await say('지금 대기 환자가 있는지는 제가 확인할 수 없어서, 없는 답을 지어내지 않겠습니다.\n바로 '+vdRel+' '+slotKo+slotRo+' 자리를 잡아두면 기다리지 않고 진료받으실 수 있습니다.');
     if(!ok()) return;
-    offerChips(['8시로 예약할게요','그냥 지금 출발할게요'], function(t){
+    offerChips([(openToday?slotShort:vdRel+' '+slotShort)+slotRo+' 예약할게요','그냥 지금 출발할게요'], function(t){
       hear(t).then(function(){
         if(!ok()) return;
         if(t.indexOf('8시')>-1){
-          bookingCard('오늘(목)', '20:00', '일반 진료');
+          bookingCard(vdLabel, slotT, '일반 진료');
           nBook++;
-          dashCard({tag:'예약 접수', time:'오후 7:49', title:'오늘 20:00 · 일반 진료 (기존환)'}); 
-          say('오늘 오후 8시로 접수했습니다. 도착하시면 성함만 말씀해 주세요.');
+          dashCard({tag:'예약 접수', time:clock, title:vdLabel+' '+slotT+' · 일반 진료 (기존환)'});
+          say(vdRel+' '+slotKo+slotRo+' 접수했습니다. 도착하시면 성함만 말씀해 주세요.');
         }else{
-          dashCard({tag:'방문 예정', type:'info', time:'오후 7:49', title:'지금 출발 · 도착 예정 안내 없음',
+          dashCard({tag:'방문 예정', type:'info', time:clock, title:'지금 출발 · 도착 예정 안내 없음',
             body:'주차·진료시간 안내 후 방문 결정\n대기 여부는 안내하지 않음 (확인 불가)'});
-          say('네, '+F.where+'입니다. 지하 2층에 주차하시고 차량 번호를 데스크에 알려주시면 1시간 무료 등록해 드립니다.\n오늘은 오후 9시까지 진료하니 천천히 오셔도 됩니다.');
+          say('네, '+F.where+'입니다. 지하 2층에 주차하시고 차량 번호를 데스크에 알려주시면 1시간 무료 등록해 드립니다.\n'+
+            (openToday ? '오늘은 '+closeTxt+'까지 진료하니 천천히 오셔도 됩니다.' : '오늘은 진료가 없으니 '+vdRel+' '+slotKo+'에 오시면 바로 안내드립니다.'));
         }
       });
     });
@@ -831,6 +868,12 @@
   var WD = ['일','월','화','수','목','금','토'];
   var bookings = [], bkSeq = 0, pendingContact = null;
 
+  /* 접속 시점을 Asia/Seoul 벽시계로 읽는다 (해외에서 열어도 한국 날짜 기준으로 표시) */
+  function seoulNow(){
+    var n = new Date();
+    return new Date(n.getTime() + n.getTimezoneOffset()*60000 + 9*3600*1000);
+  }
+
   function d0(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function addDays(d,n){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x; }
   function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
@@ -839,7 +882,7 @@
   function shortLabel(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
   function dLong(d){ return (d.getMonth()+1)+'월 '+d.getDate()+'일('+WD[d.getDay()]+')'; }
   function dRel(d){
-    var t=d0(new Date());
+    var t=d0(seoulNow());
     var pre = sameDay(d,t) ? '오늘' : (sameDay(d,addDays(t,1)) ? '내일' : (sameDay(d,addDays(t,2)) ? '모레' : ''));
     return (pre ? pre+' ' : '') + shortLabel(d) + '(' + WD[d.getDay()] + ')';
   }
@@ -847,8 +890,8 @@
     var m=toMin(t), h=Math.floor(m/60), mi=m%60, ap=h<12?'오전':'오후', h12=h%12||12;
     return ap+' '+h12+'시'+(mi?' '+mi+'분':'');
   }
-  function nowMin(){ var n=new Date(); return n.getHours()*60+n.getMinutes(); }
-  function nowClock(){ var n=new Date(), h=n.getHours(), ap=h<12?'오전':'오후'; return ap+' '+(h%12||12)+':'+pad2(n.getMinutes()); }
+  function nowMin(){ var n=seoulNow(); return n.getHours()*60+n.getMinutes(); }
+  function nowClock(){ var n=seoulNow(), h=n.getHours(), ap=h<12?'오전':'오후'; return ap+' '+(h%12||12)+':'+pad2(n.getMinutes()); }
 
   /* 병원 진료시간: 평일 10~20시, 화·목 21시까지, 토 9~14시, 일·공휴일 휴진 */
   function openRange(d){
@@ -882,7 +925,7 @@
     var m=toMin(t), l=lunchRange(d);
     if(m<o[0] || m>=o[1]) return false;
     if(m>=l[0] && m<l[1]) return false;
-    if(sameDay(d,new Date()) && m < nowMin()+30) return false;
+    if(sameDay(d,seoulNow()) && m < nowMin()+30) return false;
     return true;
   }
   function isFull(d,t){ return (((d.getDate()*31 + toMin(t)*7) % 13) === 0); }
@@ -892,18 +935,18 @@
     return arr.filter(function(t){ return slotOk(d,t); });
   }
   function earliestDates(n, band, explicit){
-    var out=[], d=d0(new Date());
+    var out=[], d=d0(seoulNow());
     for(var i=0;i<30 && out.length<n;i++){ if(slotsFor(d,band,explicit).length) out.push(d); d=addDays(d,1); }
     return out;
   }
-  function nextWeekday(w){ var t=d0(new Date()); return addDays(t,(w-t.getDay()+7)%7); }
-  function mondayOfThisWeek(){ var t=d0(new Date()); return addDays(t,-((t.getDay()+6)%7)); }
-  function thisWeekday(w){ var d=addDays(mondayOfThisWeek(),(w+6)%7); return d < d0(new Date()) ? null : d; }
+  function nextWeekday(w){ var t=d0(seoulNow()); return addDays(t,(w-t.getDay()+7)%7); }
+  function mondayOfThisWeek(){ var t=d0(seoulNow()); return addDays(t,-((t.getDay()+6)%7)); }
+  function thisWeekday(w){ var d=addDays(mondayOfThisWeek(),(w+6)%7); return d < d0(seoulNow()) ? null : d; }
   function nextWeekWeekday(w){ return addDays(mondayOfThisWeek(), 7+(w+6)%7); }
 
   /* "내일 아침", "모레 오후", "토요일 점심", "오늘 저녁", "금요일 3시" … */
   function parseWhen(s){
-    var today=d0(new Date()), band=null, explicit=null, target=null, note='';
+    var today=d0(seoulNow()), band=null, explicit=null, target=null, note='';
 
     if(/아침|오전|모닝/.test(s)) band='morning';
     else if(/점심|런치/.test(s)) band='lunch';
