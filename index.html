@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>클리닉온 ClinicOn — 24시 AI 실장 상담 | 신규 환자 응대 데모</title>
-<meta name="description" content="클리닉온(ClinicOn) 24시 AI 실장 상담 — 예약제 클리닉의 야간·주말 신규 환자 문의를 1초에 응대하고 상담 예약까지 접수하는 시연 데모. 의료 판단과 확정 견적은 AI가 지어내지 않고 원장님·실장님께 넘깁니다.">
+<title>클리닉온 ClinicOn — 24시 AI 실장 상담 | 신규 환자 응대 체험판</title>
+<meta name="description" content="클리닉온(ClinicOn) 24시 AI 실장 상담 — 예약제 클리닉의 야간·주말 신규 환자 문의를 1초에 응대하고 상담 예약까지 접수하는 체험판입니다. 의료 판단과 확정 견적은 AI가 지어내지 않고 원장님·실장님께 넘깁니다.">
 <meta property="og:title" content="클리닉온 ClinicOn — 24시 AI 실장 상담">
 <meta property="og:description" content="퇴근 후 들어온 첫 방문 문의, 1초 응대·예약 접수까지. 의료 판단과 확정 견적은 원장님께 그대로 넘깁니다.">
 <meta property="og:type" content="website">
@@ -43,7 +43,7 @@
     display:grid;place-items:center;color:#fff;flex:0 0 auto;box-shadow:0 4px 12px -4px rgba(10,31,60,.5)}
   .mark svg{width:17px;height:17px;display:block}
   .bname{font-weight:800; letter-spacing:-.03em; font-size:16px; white-space:nowrap}
-  .bdemo{font-size:10.5px;font-weight:700;letter-spacing:.09em;color:var(--mint2);background:var(--mint-soft);
+  .bdemo{font-size:10.5px;font-weight:700;letter-spacing:.02em;color:var(--mint2);background:var(--mint-soft);
     border:1px solid var(--mint-line); padding:2px 7px;border-radius:6px}
   .tb-right{display:flex;align-items:center;gap:12px}
   .tbp{font-size:13px;color:var(--gray)}
@@ -74,18 +74,20 @@
     padding:6px 12px;border-radius:999px;box-shadow:0 1px 2px rgba(10,31,60,.04)}
   .hero-chips span b{color:var(--mint2);font-weight:800}
   .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:20px}
+  /* 카카오톡 노란색 CTA — #FEE500 바탕 + #191919 글씨(카카오 브랜드 색) */
   .btn-k{display:inline-flex;align-items:center;gap:8px;font-size:13.6px;font-weight:800;letter-spacing:-.02em;
-    color:#fff;text-decoration:none;padding:11px 18px;border-radius:12px;
-    background:linear-gradient(145deg,#12C2AE,#0A8F81);box-shadow:0 8px 20px -10px rgba(10,143,129,.85);
+    color:#191919;text-decoration:none;padding:11px 18px;border-radius:12px;
+    background:#FEE500;border:1px solid #E6CE00;
+    box-shadow:0 8px 20px -10px rgba(140,120,0,.75), inset 0 1px 0 rgba(255,255,255,.55);
     transition:.15s;word-break:keep-all}
-  .btn-k:hover{transform:translateY(-1px);box-shadow:0 12px 24px -10px rgba(10,143,129,.9)}
+  .btn-k:hover{transform:translateY(-1px);background:#FFEE45;border-color:#D9C400;box-shadow:0 12px 24px -10px rgba(140,120,0,.8)}
   .btn-k svg{width:17px;height:17px;flex:0 0 auto;display:block}
   .hero-cta .note{font-size:12px;color:var(--gray2);line-height:1.5}
   .hero-cta .note b{color:var(--navy2);font-weight:700}
   .tb-cta{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;letter-spacing:-.02em;
-    color:#0A7F72;background:var(--mint-soft);border:1px solid var(--mint-line);padding:7px 11px;border-radius:9px;
-    text-decoration:none;white-space:nowrap;transition:.15s}
-  .tb-cta:hover{background:#D8F6F1;border-color:#9FE3D8}
+    color:#191919;background:#FEE500;border:1px solid #E6CE00;padding:7px 11px;border-radius:9px;
+    text-decoration:none;white-space:nowrap;transition:.15s;box-shadow:0 2px 6px -4px rgba(120,102,0,.6)}
+  .tb-cta:hover{background:#FFEE45;border-color:#D9C400}
   .tb-cta svg{width:14px;height:14px;flex:0 0 auto;display:block}
  
   /* ---------- contact band ---------- */
@@ -100,7 +102,7 @@
   .cta-band p{margin:7px 0 0;font-size:13px;line-height:1.68;color:rgba(255,255,255,.76);max-width:640px}
   .cta-band p b{color:#8FE3D8;font-weight:800}
   .cta-act{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:7px;flex:0 0 auto}
-  .cta-act .btn-k{background:linear-gradient(145deg,#14CBB6,#0AA593);box-shadow:0 10px 22px -10px rgba(0,0,0,.6)}
+  .cta-act .btn-k{background:#FEE500;border-color:#E6CE00;box-shadow:0 10px 24px -12px rgba(0,0,0,.7)}
   .cta-url{font-size:11.5px;color:rgba(255,255,255,.6);letter-spacing:.01em}
   .cta-url a{color:rgba(255,255,255,.78);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.28)}
   .cta-url a:hover{color:#fff}
@@ -436,10 +438,10 @@
   <div class="brand">
     <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-3.9-.9L3 21l1.9-5.4A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg></span>
     <span class="bname">클리닉<span style="color:var(--mint2)">온</span></span>
-    <span class="bdemo">DEMO</span>
+    <span class="bdemo">체험판</span>
   </div>
   <div class="tb-right">
-    <span class="tbp">24시 AI 실장 상담 · ○○치과 시연</span>
+    <span class="tbp">24시 AI 실장 상담 · ○○치과 미리보기</span>
     <a class="tb-cta" href="https://open.kakao.com/o/shPJkZ0i" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 1:1 오픈채팅으로 문의">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-3.9-.9L3 21l1.9-5.4A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg>
       <span class="tb-cta-tx">카카오톡 문의</span>
@@ -490,11 +492,11 @@
   <section class="stage">
     <!-- rail -->
     <aside class="panel rail">
-      <div class="rail-t">시연 시나리오</div>
+      <div class="rail-t">체험 시나리오</div>
       <button class="sc" data-s="implant"><b>01</b><span>밤 10시<br>임플란트 상담 예약</span></button>
       <button class="sc" data-s="wisdom"><b>02</b><span>토요일 오후<br>사랑니 발치 여부</span></button>
       <button class="sc" data-s="info"><b>03</b><span>주차·진료시간<br>정확한 안내</span></button>
-      <button class="sc safe" data-s="safe"><b>04</b><span>비용·치료 판단<br>안전장치 시연</span></button>
+      <button class="sc safe" data-s="safe"><b>04</b><span>비용·치료 판단<br>안전장치 체험</span></button>
       <div class="rail-hint">01 → 04 순서로 보여주세요. <b>04가 핵심</b>입니다.</div>
     </aside>
 
@@ -608,9 +610,9 @@
   </section>
 
   <footer>
-    <span>시연용 데모입니다. 병원 정보는 실제 안내문으로 교체됩니다.</span>
+    <span>미리보기용 체험판입니다. 병원 정보는 실제 안내문으로 교체됩니다.</span>
     <span class="ft-contact">문의 · <a href="https://open.kakao.com/o/shPJkZ0i" target="_blank" rel="noopener noreferrer">카카오톡 1:1 오픈채팅</a> · open.kakao.com/o/shPJkZ0i</span>
-    <span>클리닉온 ClinicOn · 데모 v1.5</span>
+    <span>클리닉온 ClinicOn · 체험판 v1.5</span>
   </footer>
 </main>
 
@@ -804,7 +806,7 @@
   function reset(keepChips){
     runId++;
     bookings=[]; pendingContact=null;
-    chatBody.innerHTML='<div class="empty-hint"><b>여기서 바로 시연됩니다</b>시나리오 4개를 누르거나,<br>환자처럼 직접 입력해 보세요.</div>';
+    chatBody.innerHTML='<div class="empty-hint"><b>여기서 바로 체험됩니다</b>시나리오 4개를 누르거나,<br>환자처럼 직접 입력해 보세요.</div>';
     clearChips(); dashBody.innerHTML='<div class="dash-empty"><b>아직 알림이 없습니다</b>시나리오를 누르면<br>알림이 실시간으로 쌓입니다.</div>';
     countEl.textContent='0'; countEl.classList.add('zero');
     document.getElementById('statBook').textContent='0';
