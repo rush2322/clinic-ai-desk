@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>클리닉 AI 데스크 — 24시간 신환 응대 데모</title>
+<title>클리닉온 ClinicOn — 24시 AI 실장 상담 | 신환 응대 데모</title>
+<meta name="description" content="클리닉온(ClinicOn) 24시 AI 실장 상담 — 예약제 클리닉의 야간·주말 신환 문의를 1초에 응대하고 상담 예약까지 접수하는 시연 데모. 의료 판단과 확정 견적은 AI가 지어내지 않고 원장님·실장님께 넘깁니다.">
+<meta property="og:title" content="클리닉온 ClinicOn — 24시 AI 실장 상담">
+<meta property="og:description" content="퇴근 후 들어온 신환 문의, 1초 응대·예약 접수까지. 의료 판단과 확정 견적은 원장님께 그대로 넘깁니다.">
+<meta property="og:type" content="website">
 <style>
   :root{
     --navy:#0A1F3C; --navy2:#12315A; --navy3:#1B3F6E;
@@ -342,20 +346,20 @@
 <header class="topbar">
   <div class="brand">
     <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9 9 0 0 1-3.9-.9L3 21l1.9-5.4A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg></span>
-    <span class="bname">Clinic AI Desk</span>
+    <span class="bname">클리닉<span style="color:var(--mint2)">온</span></span>
     <span class="bdemo">DEMO</span>
   </div>
   <div class="tb-right">
-    <span class="tbp">○○치과 · 24시간 신환 응대 시연</span>
+    <span class="tbp">24시 AI 실장 상담 · ○○치과 시연</span>
     <button class="ghost" id="resetBtn">처음부터 다시</button>
   </div>
 </header>
 
 <main>
   <section class="hero">
-    <span class="eyebrow"><i></i> 예약제 클리닉 · 24시간 AI 데스크</span>
+    <span class="eyebrow"><i></i> 클리닉온 ClinicOn · 24시 AI 실장 상담</span>
     <h1>밤 9시 이후 들어온 신환 문의,<br>지금 <em>어디로</em> 가고 있나요?</h1>
-    <p>데스크가 퇴근한 뒤 도착한 카톡·네이버 톡톡 문의는 다음 날 아침까지 그대로 쌓입니다. AI 데스크는 1초 만에 답하고 상담 예약까지 접수합니다. 단, <b>의료 판단과 확정 견적은 절대 지어내지 않고</b> 원장님·실장님께 그대로 넘깁니다.</p>
+    <p>데스크가 퇴근한 뒤 도착한 카톡·네이버 톡톡 문의는 다음 날 아침까지 그대로 쌓입니다. 클리닉온 24시 AI 실장은 1초 만에 답하고 상담 예약까지 접수합니다. 단, <b>의료 판단과 확정 견적은 절대 지어내지 않고</b> 원장님·실장님께 그대로 넘깁니다.</p>
     <div class="hero-chips">
       <span><b>1초</b> 응대 · 24시간</span>
       <span><b>예약 접수</b>까지 자동</span>
@@ -379,7 +383,7 @@
       <div class="chat-head">
         <span class="cl-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></span>
         <div>
-          <div class="cl-name">○○치과 <span style="font-size:10.5px;font-weight:800;color:#0A7F72;background:var(--mint-soft);border:1px solid var(--mint-line);padding:1px 6px;border-radius:5px">AI 데스크</span></div>
+          <div class="cl-name">○○치과 <span style="font-size:10.5px;font-weight:800;color:#0A7F72;background:var(--mint-soft);border:1px solid var(--mint-line);padding:1px 6px;border-radius:5px">24시 AI 실장</span></div>
           <div class="cl-sub">카카오톡 · 네이버 톡톡 채널</div>
         </div>
         <span class="live"><i></i> 상담원 없이 응대 중</span>
@@ -398,7 +402,7 @@
         <span class="klogo">톡</span>
         <div>
           <div class="t">실장님 카톡 알림</div>
-          <div class="s">AI 데스크 → 데스크 담당자</div>
+          <div class="s">24시 AI 실장 → 데스크 담당자</div>
         </div>
         <span class="count zero" id="count">0</span>
       </div>
@@ -469,7 +473,7 @@
 
   <footer>
     <span>이 페이지는 시연용 데모입니다. 병원명·진료시간·주차 정보는 실제 안내문으로 교체됩니다.</span>
-    <span>Clinic AI Desk · 데모 v1.2</span>
+    <span>클리닉온 ClinicOn · 데모 v1.3</span>
   </footer>
 </main>
 
@@ -571,7 +575,7 @@
       '<div class="kt"><span class="ktag">'+esc(opts.tag)+'</span><span class="ktime">'+esc(opts.time||clock)+'</span></div>'+
       '<div class="ktitle">'+bold(opts.title)+'</div>'+
       '<div class="kbody" id="'+id+'-b">'+bold(opts.body||'')+'</div>'+
-      '<div class="kfoot"><span class="dot"></span>'+esc(opts.foot||'○○치과 · AI 데스크 자동 알림')+'</div>';
+      '<div class="kfoot"><span class="dot"></span>'+esc(opts.foot||'○○치과 · 클리닉온 자동 알림')+'</div>';
     dashBody.appendChild(div); scrollDash();
     nTotal++; countEl.textContent = nTotal; countEl.classList.remove('zero');
     if(nBook) document.getElementById('statBook').textContent = nBook;
@@ -1183,7 +1187,7 @@
     if(/충치|신경치료|크라운|때움|보철|틀니/.test(s)) return {k:'treat', what:'보철·충치 진료'};
 
     /* 14) 인사 */
-    if(/안녕|반가|하이|헬로/.test(s)) return {k:'info', v:'안녕하세요, ○○치과 AI 데스크입니다 :)\n진료 시간 안내, 예약 접수, 급한 증상 안내를 도와드립니다.\n예: "내일 아침 예약해줘" / "이가 깨졌어요" / "점심시간 몇 시예요?"'};
+    if(/안녕|반가|하이|헬로/.test(s)) return {k:'info', v:'안녕하세요, ○○치과 24시 AI 실장입니다 :)\n진료 시간 안내, 예약 접수, 급한 증상 안내를 도와드립니다.\n예: "내일 아침 예약해줘" / "이가 깨졌어요" / "점심시간 몇 시예요?"'};
     if(/감사|고마|수고/.test(s)) return {k:'info', v:'감사합니다. 필요하실 때 언제든 말씀해 주세요 :)\n이 채널은 24시간 열려 있습니다.'};
     return {k:'unknown'};
   }
