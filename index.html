@@ -280,6 +280,17 @@
   .calc-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:24px}
   .fld label{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--gray);font-weight:600;margin-bottom:9px}
   .fld label b{font-size:15px;color:var(--navy);font-weight:800;letter-spacing:-.02em}
+  .fld .lbl{display:flex;justify-content:space-between;align-items:center;gap:12px;row-gap:5px;flex-wrap:wrap;height:24px;font-size:12.5px;color:var(--gray);font-weight:600;margin-bottom:9px}
+  .fld .lbl label{cursor:pointer;min-width:0}
+  .fld .lbl b{display:inline-flex;align-items:center;gap:2px;line-height:1;font-size:15px;color:var(--navy);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .fld input[type=number]{-webkit-appearance:none;appearance:none;-moz-appearance:textfield;width:4.3ch;height:22px;padding:0 3px 0 2px;
+    border:1px solid #D9E5F1;border-radius:6px;background:#F5F9FD;font:inherit;font-size:14.5px;
+    font-weight:800;letter-spacing:-.02em;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums;
+    transition:background .15s,border-color .15s,box-shadow .15s}
+  .fld input[type=number]:hover{background:#EFF7FD;border-color:#BBD2E6}
+  .fld input[type=number]:focus{outline:none;background:#fff;border-color:var(--mint);box-shadow:0 0 0 3px rgba(18,194,174,.13)}
+  .fld input[type=number]::-webkit-outer-spin-button,.fld input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;
     background:linear-gradient(90deg,var(--mint) var(--p,40%),#E4EAF2 var(--p,40%));outline:none;margin:0}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:#fff;
@@ -561,8 +572,12 @@
         <input id="r2" type="range" min="3" max="40" step="1" value="12">
       </div>
       <div class="fld">
-        <label for="r3">신규 환자 1명 평균 결제액 <b><span id="v3">50</span>만 원</b></label>
-        <input id="r3" type="range" min="20" max="150" step="10" value="50">
+        <div class="lbl">
+          <label for="r3">신규 환자 1명 평균 결제액</label>
+          <b><input id="n3" type="number" min="1" max="150" step="1" value="50" inputmode="numeric" aria-label="신규 환자 1명 평균 결제액 직접 입력(만 원)">만 원</b>
+        </div>
+        <input id="r3" type="range" min="1" max="150" step="1" value="50" aria-label="신규 환자 1명 평균 결제액 슬라이더">
+        <span id="v3" class="sr-only">50</span>
       </div>
     </div>
 
@@ -1563,6 +1578,7 @@
 
   /* ================= 계산기 ================= */
   var r1=document.getElementById('r1'), r2=document.getElementById('r2'), r3=document.getElementById('r3');
+  var n3 = document.getElementById('n3');
   var COST = 350000;
 
   function paint(el){
@@ -1576,6 +1592,8 @@
     document.getElementById('v1').textContent = perDay;
     document.getElementById('v2').textContent = conv;
     document.getElementById('v3').textContent = +r3.value;
+    /* 슬라이더 ↔ 숫자 직접 입력 동기화 (직접 입력 중에는 덮어쓰지 않음) */
+    if(document.activeElement !== n3) n3.value = +r3.value;
 
     var inq = perDay * 30;
     var book = Math.round(inq * conv / 100);
@@ -1597,6 +1615,26 @@
     [r1,r2,r3].forEach(paint);
   }
   [r1,r2,r3].forEach(function(el){ el.addEventListener('input', calc); });
+
+  function n3clamp(v){
+    var n = Math.round(v);
+    if(!isFinite(n)) n = 1;
+    return n < 1 ? 1 : (n > 150 ? 150 : n);
+  }
+  n3.addEventListener('input', function(){
+    if(n3.value.trim() === '') return;   /* 입력 중 잠깐 비어 있을 때는 건드리지 않음 */
+    r3.value = n3clamp(+n3.value);
+    calc();
+  });
+  function n3commit(){
+    var raw = n3.value.trim();
+    var n = (raw === '' || !isFinite(+raw)) ? (+r3.value || 1) : n3clamp(+raw);
+    n3.value = n;
+    r3.value = n;
+    calc();
+  }
+  n3.addEventListener('change', n3commit);
+  n3.addEventListener('blur', n3commit);
   calc();
 
   /* ================= 시작 ================= */
